@@ -1289,3 +1289,6 @@ delta logic, Linux md RAID-5/6's P-shard XOR delta path, and Ceph's
 partial-parity-update optimization for RADOS erasure-coded pools.
 The specific application to XOR-based Mojette in the pNFS
 data-server context is due to David Flynn.
+
+Jon Curley observed that this family of drafts tends to assume
+loosely coupled storage devices.
