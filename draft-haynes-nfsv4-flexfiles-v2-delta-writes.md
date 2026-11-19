@@ -127,7 +127,7 @@ the encoding-plus-checksum pair the layout already carries:
 - The erasure encoding is XOR-linear in its parity computation AND
   systematic (D_old for any byte range is directly readable from a
   single projection).  Registry flag EC_ENC_FLAGS_XOR_DELTA_CAPABLE,
-  this document.  FFV2_ENCODING_MIRRORED (identity encoding,
+  this document.  FFV2_ENCODING_REPLICATED (identity encoding,
   degenerate case), FFV2_ENCODING_MOJETTE_SYSTEMATIC, and
   FFV2_ENCODING_XOR_PARITY qualify.
   FFV2_ENCODING_MOJETTE_NON_SYSTEMATIC is XOR-linear but not
@@ -225,7 +225,7 @@ XOR-linear encoding:
   a linear combination in GF(2) of source bytes -- equivalently, an
   encoding where changing one source byte by delta D and applying
   the same D to each parity projection at the projection-specific
-  offset preserves encode-correctness.  FFV2_ENCODING_MIRRORED (as
+  offset preserves encode-correctness.  FFV2_ENCODING_REPLICATED (as
   the degenerate identity-encoding case; every mirror is a
   byte-identical replica), FFV2_ENCODING_MOJETTE_SYSTEMATIC (defined in
   the Mojette Transform Encoding section of
@@ -297,7 +297,7 @@ Mojette Transform Encoding section of
 {{I-D.haynes-nfsv4-flexfiles-v2}}.  For
 FFV2_ENCODING_XOR_PARITY the mapping is trivial: for the parity
 projection the delta is XORed at the same offset as it appears in
-the source chunk.  For FFV2_ENCODING_MIRRORED the mapping is also
+the source chunk.  For FFV2_ENCODING_REPLICATED the mapping is also
 trivial: on each mirror the delta is XORed at the same offset as in
 the source chunk.  FFV2_ENCODING_MOJETTE_NON_SYSTEMATIC is
 XOR-linear but does not register the flag, because computing D_old
@@ -1014,7 +1014,7 @@ of source bytes AND whose data-shard bytes are directly readable
 from a single projection (systematic property).  Clear otherwise.
 Initial assignments:
 
-- FFV2_ENCODING_MIRRORED: SET (identity encoding; delta at
+- FFV2_ENCODING_REPLICATED: SET (identity encoding; delta at
   `(chunk_offset, bin_offset)` applied to every mirror at the same
   offset converges to the correct state)
 - FFV2_ENCODING_MOJETTE_SYSTEMATIC: SET
