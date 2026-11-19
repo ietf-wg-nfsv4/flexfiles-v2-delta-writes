@@ -175,6 +175,17 @@ mechanisms defined here reuse the chunk state machine, chunk_guard4
 CAS primitive, repair protocol, and layout-revocation paths defined in
 {{I-D.haynes-nfsv4-flexfiles-v2}}.
 
+CHUNK_XOR_DELTA therefore inherits that document's coupling
+constraint.  Every encoding {{sec-scope}} admits is chunked, and
+{{I-D.haynes-nfsv4-flexfiles-v2}} requires a tight coupling
+control protocol for every encoding other than
+FFV2_ENCODING_PASSTHROUGH.  A delta epoch is bound to the
+client's layout stateid ({{sec-revocation}}), and under loose
+coupling the client's data-path stateid is the anonymous stateid,
+which identifies no client.  A delta write therefore cannot occur
+against a loosely coupled data server, and this document states no
+separate requirement to that effect.
+
 # Terminology {#sec-terminology}
 
 The terms block, shard, chunk, chunk state machine, chunk
