@@ -33,6 +33,15 @@ normative:
   RFC4506:
   RFC5661:
   I-D.haynes-nfsv4-flexfiles-v2:
+  I-D.haynes-nfsv4-trusted-stateids:
+    title: pNFS Trusted Stateid Control Protocol
+    author:
+    - ins: T. Haynes
+      name: Thomas Haynes
+    seriesinfo:
+      Internet-Draft: draft-haynes-nfsv4-trusted-stateids-00
+    date: 2026-12-23
+    target: https://github.com/loghyr/trusted-stateids
 
 informative:
   POSIX:
@@ -175,16 +184,17 @@ mechanisms defined here reuse the chunk state machine, chunk_guard4
 CAS primitive, repair protocol, and layout-revocation paths defined in
 {{I-D.haynes-nfsv4-flexfiles-v2}}.
 
-CHUNK_XOR_DELTA therefore inherits that document's coupling
-constraint.  Every encoding {{sec-scope}} admits is chunked, and
-{{I-D.haynes-nfsv4-flexfiles-v2}} requires a tight coupling
-control protocol for every encoding other than
-FFV2_ENCODING_PASSTHROUGH.  A delta epoch is bound to the
-client's layout stateid ({{sec-revocation}}), and under loose
-coupling the client's data-path stateid is the anonymous stateid,
-which identifies no client.  A delta write therefore cannot occur
-against a loosely coupled data server, and this document states no
-separate requirement to that effect.
+CHUNK_XOR_DELTA requires an NFSv4.2 data server supporting the
+required CHUNK operations and this optional extension. Encoding
+capability and coupling are independent. Loose coupling uses the
+anonymous data stateid and synthetic credentials; tight coupling
+uses its selected authorization protocol. This operation follows
+the same access checks as CHUNK_WRITE under that model.
+
+An anonymous stateid identifies neither a writer nor a delta epoch.
+The owner and guard identify an epoch; the base specification's
+originating-context, fencing, drain, and custody rules govern who
+can access or settle it ({{sec-revocation}}).
 
 # Terminology {#sec-terminology}
 
@@ -397,10 +407,25 @@ definitions in this document use the language of {{RFC4506}}.
 
 The CHUNK_XOR_DELTA operation applies one or more XOR deltas to a
 single stored chunk on a data server.  It is issued by a client that
-holds an active layout for the file, an active stateid, and a valid
-chunk_owner4 for the chunk.  The data server MUST reject the operation
+holds an active layout for the file, the selected data authorization,
+and a valid chunk_owner4 for the chunk. cxda_stateid carries the
+layout entry's data stateid, which MUST be anonymous under loose
+coupling. The data server MUST apply the CHUNK_WRITE admission and
+private-ownership checks before modifying epoch state, including
+trusted-registration recovery errors only for trusted contexts.
+An invalid trusted or backend stateid MUST NOT cause fallback to
+loose admission.  The data server MUST reject the operation
 with NFS4ERR_NOTSUPP if the governing layout's encoding-plus-checksum
 combination is not XOR-delta-capable (see {{sec-scope}}).
+
+An epoch is identified by the data file, chunk index, opening
+cxda_guard, and complete cxda_owner. The client MUST use its
+layout-assigned writer identifier in cxda_owner.co_client_id and
+cxda_guard.cg_client_id; the data server MUST reject a mismatch
+between those fields with NFS4ERR_INVAL. These names do not
+authenticate the caller. The data server MUST retain the originating
+authorization context with the epoch and enforce the base private
+visibility and lifecycle rules, including for anonymous stateids.
 
 The operation targets the chunk identified by `cxda_chunk_offset`.
 `cxda_flags` indicates the role of the operation within a delta epoch:
@@ -420,7 +445,10 @@ The operation targets the chunk identified by `cxda_chunk_offset`.
         silently corrupt the parity.
     (3) On success, atomically install `cxda_guard` as the new
         PENDING guard and allocate a fresh delta log for the chunk
-        keyed by (cxda_guard, cxda_owner).
+        keyed by (cxda_guard, cxda_owner). The data server MUST also
+        establish the full owner-to-chunk-index association required
+        by the base lifecycle operations. An invalidated owner triple
+        MUST NOT be recreated by a delayed EPOCH_OPEN.
 
   Retransmit handling: if the data server receives an EPOCH_OPEN whose
   (cxda_guard, cxda_owner) exactly matches an already-open epoch it
@@ -606,12 +634,16 @@ The client's options on receiving NFS4ERR_DELTA_LOG_FULL are:
 
 ## Log Retention and Garbage Collection
 
-The delta log for an epoch is retained by the data server until the
-epoch is either committed (CHUNK_FINALIZE followed by CHUNK_COMMIT) or
-aborted (CHUNK_ROLLBACK).  On commit, the log is discarded once the
-data server has transitioned the chunk to COMMITTED with the new
-generation; on abort, the log is discarded immediately after the data
-server has XORed every log entry back into the chunk (undo).
+The data server MUST retain an epoch's delta log while the generation
+is private and unsettled. After authorized CHUNK_ROLLBACK completes,
+it MAY discard the log once the restored bytes and invalidated owner
+history satisfy the base retention and replay rules. After local
+CHUNK_COMMIT, it MAY discard the log only if the new COMMITTED bytes
+are materialized and the retained predecessors and owner associations
+required by the base protocol suffice for subsequent coordinated
+repair or rollback without that log. Otherwise it MUST retain the
+needed log. A local COMMIT does not prove that every projection has
+committed. No separate global-completion signal is introduced.
 
 The chunk-generation retention rule defined in
 {{I-D.haynes-nfsv4-flexfiles-v2}} -- that a data server retains the
@@ -659,10 +691,12 @@ To prevent this liveness hazard: on receiving NFS4ERR_CHUNK_GUARDED
 from ANY projection's EPOCH_OPEN, a client MUST issue CHUNK_ROLLBACK
 against every projection where its own EPOCH_OPEN had succeeded,
 before falling back to CHUNK_WRITE.  A client MUST NOT abandon
-partially-open epochs.  The rollback is CAS-guarded by the
-client's own `cxda_guard` value, so it cannot disturb the winner's
-epoch state on projections the winner controls.  A client that
-crashes mid-recovery relies on lease-expiry rollback per
+partially-open epochs. CHUNK_ROLLBACK names the exact cxda_owner
+through its cra_chunks array, using the retained owner-to-index
+association. It does not carry cxda_guard. The base ownership and
+invalidated-triple rules prevent this rollback from targeting a
+different writer's generation. A client that crashes mid-recovery
+requires metadata-server-coordinated fencing and settlement under
 {{sec-repair}}.
 
 ## Retransmission {#sec-retransmit}
@@ -690,11 +724,13 @@ CHUNK_WRITE_REPAIR.
 ## Visibility Rules
 
 The rule from {{I-D.haynes-nfsv4-flexfiles-v2}} that
-CHUNK_READ serves the most recent COMMITTED generation applies
-without modification.  In particular:
+ordinary readers observe the most recent COMMITTED generation
+applies without modification. Originating-writer and authorized
+repair-custody visibility retain the base specification's rules.  In particular:
 
-- Deltas applied during an open epoch are NOT visible to CHUNK_READ
-  until the epoch has been closed by CHUNK_FINALIZE + CHUNK_COMMIT.
+- Deltas in an unsettled epoch MUST NOT become globally visible.
+  Ordinary readers observe them only after CHUNK_FINALIZE and
+  CHUNK_COMMIT establish the committed generation.
 - During an open epoch the data server retains the prior COMMITTED chunk
   contents (already required by
   {{I-D.haynes-nfsv4-flexfiles-v2}} for concurrent-reader
@@ -714,9 +750,10 @@ open delta epoch, the data server MUST:
 - Compute the new envelope checksum per {{sec-checksum}}
 - Assign the new chunk generation identifier
 - Transition the chunk to FINALIZED
-- Retain the delta log until CHUNK_COMMIT completes; on
-  CHUNK_ROLLBACK, undo the deltas by re-applying them (XOR
-  self-inverse) and discard the log.
+- Retain the delta log through the private generation. Disposal after
+  CHUNK_COMMIT or CHUNK_ROLLBACK follows the retention conditions in
+  {{sec-epochs}}; completing one local operation does not waive the
+  base predecessor and coordinated-recovery obligations.
 
 ### Gap Recovery on NFS4ERR_DELTA_INCOMPLETE {#sec-gap-recovery}
 
@@ -768,75 +805,78 @@ FINALIZED generation becomes COMMITTED atomically.
 
 CHUNK_ROLLBACK against a chunk with an open delta epoch causes the
 data server to re-apply every log entry (XORing each into the chunk a
-second time), restoring the pre-epoch bytes.  The log is then
-discarded and the chunk_guard4 CAS state returns to what it was at
-EPOCH_OPEN.
+second time), restoring the pre-epoch bytes. Log disposal follows
+{{sec-epochs}}. The chunk_guard4 CAS state returns to its EPOCH_OPEN
+predecessor, and the aborted owner triple remains invalidated under
+the base replay rules.
 
 # Repair-Path Interaction {#sec-repair}
 
-The repair protocol defined in
-{{I-D.haynes-nfsv4-flexfiles-v2}} coordinates reconstruction
-of missing or damaged chunks from surviving projections.  This
-document adds one new rule for the repair coordinator:
+Before choosing repair sources, the repair coordinator MUST use
+CHUNK_HEADER_READ and the base repair procedures to identify
+unsettled PENDING or FINALIZED generations on the participating
+data servers. It need not distinguish a delta generation from a
+full CHUNK_WRITE generation: both require explicit settlement.
+CHUNK_FINALIZE alone does not establish a committed repair source.
 
-- Before reconstructing a chunk from the majority of surviving
-  projections, the repair coordinator MUST query each surviving data
-  server for the presence of an open delta epoch on that chunk.
-- If any surviving data server reports an open delta epoch, the repair
-  coordinator MUST NOT reconstruct from the majority.  Instead, it
-  MUST wait for the epoch to close (CHUNK_FINALIZE or
-  CHUNK_ROLLBACK) before beginning reconstruction.
-- If the epoch's owner lease has expired, OR the epoch's owning
-  stateid has been revoked (per {{I-D.haynes-nfsv4-flexfiles-v2}}),
-  the repair coordinator MUST drive CHUNK_ROLLBACK on each
-  participating data server (using the CAS guard from the epoch's OPEN
-  record) and then proceed with base-specification repair semantics on
-  the resulting pre-epoch generation.  Both triggers are wall-clock
-  bounded -- lease-expiry by the server's lease-time attribute and
-  stateid revocation by the base specification's stateid-revocation
-  paths -- so repair cannot stall indefinitely on a wedged writer.
+If the original writer can safely complete its transaction, repair
+waits for a coherent committed outcome. Otherwise the metadata server
+MUST withdraw obsolete mutation access and establish the selected
+coupling model's admitted-I/O drain barrier before transferring
+custody or authorizing coordinator-driven rollback. Under loose
+coupling this is the base specification's synthetic-credential
+fencing barrier; layout recall or lease expiry alone is insufficient.
 
-Rationale: if the epoch has partially applied to some but not all
-projections, reconstructing from the majority would silently commit
-the "unchanged" bytes as authoritative and lose any deltas already
-applied.  Waiting for epoch closure (or explicitly rolling it back)
-prevents this laundering path.
+The designated repair actor uses the base escrow and adoption
+operations and names each generation by its exact recorded owner
+triple. It MUST establish a coherent committed outcome or explicitly
+roll back the identified private generations before using them as
+repair sources. Partially committed transactions follow the base
+predecessor-retention and custody rules; authorization withdrawal
+alone does not choose their outcome. The data server MUST preserve private generations, their needed
+logs, owner-to-index associations, and required predecessors under
+the base retention rules. Log disposal after a local COMMIT or
+ROLLBACK follows {{sec-epochs}} and cannot destroy information
+needed for subsequent coordinated recovery.
 
-Steady-state repair -- against chunks with no open delta epoch --
-is unchanged from {{I-D.haynes-nfsv4-flexfiles-v2}}.  The
-delta-log retention rule guarantees that at any moment either the
-pre-epoch generation is intact on every participating data server (open
-epoch case) or a common COMMITTED generation is present on the
-surviving data servers (steady-state case).
+A projection that cannot be fenced and drained MUST remain excluded.
+It MUST NOT rejoin normal service until its obsolete access is
+withdrawn and its retained state is settled or safely replaced under
+the base repair rules. Loose coupling provides no data-server-observed
+metadata-client lease from which to infer a wall-clock rollback bound.
+
+Steady-state repair against a coherent COMMITTED generation is
+unchanged from {{I-D.haynes-nfsv4-flexfiles-v2}}.
 
 # Layout Revocation and Stateid Semantics {#sec-revocation}
 
-CB_LAYOUTRECALL is defined in {{RFC5661}}; the stateid-revocation
-paths (TRUST_STATEID, REVOKE_STATEID, BULK_REVOKE_STATEID) are
-defined in {{I-D.haynes-nfsv4-flexfiles-v2}}.  A delta
-epoch is bound to the client's active layout and stateid; when either
-is revoked mid-epoch, the data server MUST:
+CB_LAYOUTRECALL is defined in {{RFC5661}}. Trusted authorization
+withdrawal uses {{I-D.haynes-nfsv4-trusted-stateids}}; backend-only
+coupling uses its backend protocol, and loose coupling uses
+synthetic-credential fencing. The selected model determines how
+obsolete access is stopped and previously admitted operations drain.
 
-- Discard any in-flight CHUNK_XOR_DELTA operations for that
-  (stateid, chunk) pair
-- Apply CHUNK_ROLLBACK semantics ({{sec-state-machine}}) to close the
-  epoch, restoring the pre-epoch generation
-- Discard the delta log
+A recalled client MUST stop opening epochs on the recalled range
+and resolve its outstanding operations under the base recall rules.
+It MUST NOT assume a data server has rolled back an epoch merely
+because the layout was recalled or its metadata-server lease expired.
+The data server does not observe those client/metadata-server events
+through an anonymous data stateid.
 
-A client that receives a revocation notification (via CB_LAYOUTRECALL
-or an explicit stateid revocation) MUST assume any epoch it had open
-against the affected file has been rolled back and MUST NOT issue
-CHUNK_XOR_DELTA against that stateid.  The client MAY reissue the
-edit sequence as CHUNK_WRITE operations under a fresh layout and
-stateid; the write-retry semantics of
-{{I-D.haynes-nfsv4-flexfiles-v2}} apply.
+When authorization is withdrawn, the data server MUST prevent new
+mutations under the withdrawn context and drain its admitted work
+before acknowledging the corresponding barrier. It MUST preserve
+unsettled private generations, logs, predecessors, and held locks
+for explicit settlement under {{sec-repair}}. Withdrawal is not an
+instruction to roll back every epoch or discard its log.
 
-This resolves the "layout recalled mid-delta" failure mode without
-introducing a new commit protocol: the revocation paths of {{RFC5661}}
-and {{I-D.haynes-nfsv4-flexfiles-v2}} already tear
-down the client's authority to write, and the data server's duty on
-revocation is to preserve the last-committed state -- which is
-exactly what pre-epoch rollback delivers.
+After losing authorization, a client MUST NOT continue a delta epoch
+under replacement credentials or a fresh stateid merely because the
+writer identifier matches. It MUST resolve uncertain results and
+obtain independent authorization before retrying. Epoch ownership is
+the recorded owner, guard, and originating context; neither a new
+token nor the shared anonymous stateid transfers it. The base
+write-retry, custody, and invalidated-triple rules apply.
 
 # XDR Description of the CHUNK_XOR_DELTA Operation {#sec-xdr-extraction}
 
@@ -920,7 +960,11 @@ without finalizing can:
   reconstructing
 
 A data server SHOULD impose an implementation-defined aggregate cap on
-the number of concurrent open epochs per client stateid.  On hitting
+the number of concurrent open epochs per originating authorization
+context and data file, with aggregate per-file or authenticated-peer
+limits where needed. The anonymous stateid and client-presented
+writer identifiers MUST NOT be treated as independently authenticated
+quota identities.  On hitting
 the cap, further EPOCH_OPEN attempts MUST be rejected with
 NFS4ERR_DELAY {{RFC5661}} (retriable at the RPC layer without
 protocol-level state change; more idiomatic than NFS4ERR_RESOURCE for
@@ -931,10 +975,11 @@ CHUNK_ROLLBACK) at least one of its currently open epochs, then MAY
 retry.  Retrying without closing an epoch is protocol-legal but will
 typically fail again with NFS4ERR_DELAY.
 
-The metadata server's remedy against an unresponsive-writer scenario
-is layout recall or stateid revocation ({{sec-revocation}}), which
-forces data server rollback of all epochs bound to the revoked
-stateid.
+For an unresponsive writer, the metadata server recalls the layout
+or initiates recovery, then fences and drains the writer's obsolete
+access under {{sec-revocation}}. It arranges explicit settlement
+through the base repair operations. Resource pressure MUST NOT cause
+the data server to discard an unsettled generation or its delta log.
 
 ## Retransmit Mismatch
 
