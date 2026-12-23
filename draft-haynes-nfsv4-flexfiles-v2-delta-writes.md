@@ -29,10 +29,70 @@ author:
     email: loghyr@gmail.com
 
 normative:
-  RFC7863:
-  RFC4506:
-  RFC5661:
-  I-D.haynes-nfsv4-flexfiles-v2:
+  I-D.haynes-nfsv4-flexfiles-v2-chunks:
+    title: Chunk Substrate and Operations for the Flexible File Version 2 Layout
+      Type
+    author:
+    - ins: T. Haynes
+      name: Thomas Haynes
+    seriesinfo:
+      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-chunks-00
+    date: '2026-12-23'
+    target: https://github.com/loghyr/flexfiles-v2-chunks
+    display: CHUNKS
+  I-D.haynes-nfsv4-flexfiles-v2-encoding-registry:
+    title: Encoding Framework and Registry for the Flexible File Version 2 Layout
+      Type
+    author:
+    - ins: T. Haynes
+      name: Thomas Haynes
+    seriesinfo:
+      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-encoding-registry-00
+    date: '2026-12-23'
+    target: https://github.com/loghyr/flexfiles-v2-encoding-registry
+    display: ENCODINGS
+  I-D.haynes-nfsv4-flexfiles-v2-layout:
+    title: The Flexible File Version 2 Layout Type
+    author:
+    - ins: T. Haynes
+      name: Thomas Haynes
+    seriesinfo:
+      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-layout-00
+    date: '2026-12-23'
+    target: https://github.com/loghyr/flexfiles-v2-layout
+    display: LAYOUT
+  I-D.haynes-nfsv4-flexfiles-v2-mojette:
+    title: Mojette Transform Encodings for the Flexible File Version 2 Layout
+      Type
+    author:
+    - ins: T. Haynes
+      name: Thomas Haynes
+    seriesinfo:
+      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-mojette-00
+    date: '2026-12-23'
+    target: https://github.com/loghyr/flexfiles-v2-mojette
+    display: MOJETTE
+  I-D.haynes-nfsv4-flexfiles-v2-replicated:
+    title: REPLICATED Encoding for the Flexible File Version 2 Layout Type
+    author:
+    - ins: T. Haynes
+      name: Thomas Haynes
+    seriesinfo:
+      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-replicated-00
+    date: '2026-12-23'
+    target: https://github.com/loghyr/flexfiles-v2-replicated
+    display: REPLICATED
+  I-D.haynes-nfsv4-flexfiles-v2-rs-vandermonde:
+    title: Reed-Solomon Vandermonde Encoding for the Flexible File Version 2
+      Layout Type
+    author:
+    - ins: T. Haynes
+      name: Thomas Haynes
+    seriesinfo:
+      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-rs-vandermonde-00
+    date: '2026-12-23'
+    target: https://github.com/loghyr/flexfiles-v2-rs-vandermonde
+    display: RS
   I-D.haynes-nfsv4-trusted-stateids:
     title: pNFS Trusted Stateid Control Protocol
     author:
@@ -40,10 +100,44 @@ normative:
       name: Thomas Haynes
     seriesinfo:
       Internet-Draft: draft-haynes-nfsv4-trusted-stateids-00
-    date: 2026-12-23
+    date: '2026-12-23'
     target: https://github.com/loghyr/trusted-stateids
-
+    display: TRUST
+  I-D.haynes-nfsv4-flexfiles-v2-xor-parity:
+    title: XOR Parity Encoding for the Flexible File Version 2 Layout Type
+    author:
+    - ins: T. Haynes
+      name: Thomas Haynes
+    seriesinfo:
+      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-xor-parity-00
+    date: '2026-12-23'
+    target: https://github.com/loghyr/flexfiles-v2-xor-parity
+    display: XOR
+  RFC7863:
+  RFC4506:
+  RFC5661:
 informative:
+  I-D.haynes-nfsv4-flexfiles-v2-proxy-server:
+    title: Proxy-Driven Server for Flexible Files Version 2
+    author:
+    - ins: T. Haynes
+      name: Thomas Haynes
+    seriesinfo:
+      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-proxy-server-00
+    date: '2026-12-23'
+    target: https://github.com/ietf-wg-nfsv4/flexfiles-v2-proxy-server
+    display: PROXY
+  I-D.haynes-nfsv4-flexfiles-v2-requirements:
+    title: Requirements and Rationale for the Flexible File Version 2 Layout
+      Type
+    author:
+    - ins: T. Haynes
+      name: Thomas Haynes
+    seriesinfo:
+      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-requirements-00
+    date: '2026-12-23'
+    target: https://github.com/loghyr/flexfiles-v2-requirements
+    display: REQUIREMENTS
   POSIX:
     title: "IEEE Standard for Information Technology--Portable Operating System Interface (POSIX) Base Specifications, Issue 8"
     author:
@@ -65,7 +159,8 @@ informative:
 
 --- abstract
 
-The Flexible File Version 2 pNFS layout type defines a
+The Flexible File Version 2 layout type for Parallel NFS (pNFS)
+defines a
 chunk-oriented data-server protocol in which every write is a
 full-chunk payload.
 For workloads that make small edits to files protected by an
@@ -83,14 +178,15 @@ the existing chunk state machine with no new commit protocol.
 
 # Introduction {#sec-introduction}
 
-The base Flexible File Version 2 specification
-{{I-D.haynes-nfsv4-flexfiles-v2}} defines the CHUNK_WRITE operation
-as the sole client-issued data-write operation against a data server.
+Parallel NFS (pNFS) separates metadata management from data access.
+
+The chunk protocol in {{Section 11.11 of I-D.haynes-nfsv4-flexfiles-v2-chunks}} defines CHUNK_WRITE for
+full-chunk client writes to a data server.
 Each CHUNK_WRITE carries a full chunk payload -- either a block
 (for mirrored layouts) or a shard (for erasure-coded layouts) --
 which the data server places in the PENDING state and later transitions
 to FINALIZED and COMMITTED through the operations of the chunk state
-machine defined in {{I-D.haynes-nfsv4-flexfiles-v2}}.
+machine defined in {{I-D.haynes-nfsv4-flexfiles-v2-chunks}}.
 
 For workloads with the following combination of properties, this
 model has an unavoidable wire-amplification cost:
@@ -104,8 +200,7 @@ model has an unavoidable wire-amplification cost:
   a bandwidth bottleneck disproportionate to the logical bytes edited
 
 The paradigmatic example is the "Multiple writers, disjoint regions
-(rare)" workload class named in the Use Cases section of
-{{I-D.haynes-nfsv4-flexfiles-v2}}: high-performance
+(rare)" workload class named in the {{Section 5 of I-D.haynes-nfsv4-flexfiles-v2-requirements}}: high-performance
 computing (HPC) checkpoint workloads in which thousands of ranks
 write disjoint regions of the same file in lockstep.  For a 16-byte
 edit inside a 256 KiB stripe, the base CHUNK_WRITE path costs
@@ -148,8 +243,8 @@ the encoding-plus-checksum pair the layout already carries:
 The client determines capability for a given layout by looking up
 the layout's declared encoding in the Erasure Encoding Type
 Registry and its `ffv2m_checksum_algorithm` in the Checksum
-Algorithm Registry, both established in the IANA Considerations of
-{{I-D.haynes-nfsv4-flexfiles-v2}}.  When both
+Algorithm Registry, established by {{Section 6 of I-D.haynes-nfsv4-flexfiles-v2-encoding-registry}} and
+{{Section 15.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}}, respectively.  When both
 registry flags are set the client MAY issue CHUNK_XOR_DELTA against
 that layout; when either is clear it MUST NOT.  No new field is
 added to `ffv2_mirror4`; capability is fully derivable from fields
@@ -162,11 +257,11 @@ or checksum value the client does not recognize, and a registry the
 client cannot consult at all.  Capability MUST NOT be inferred from
 the encoding's name, from the layout alone, or from the fact that a
 server advertises an encoding this document discusses; a client that
-cannot read both flags uses CHUNK_WRITE.  The two registries are
-established by {{I-D.haynes-nfsv4-flexfiles-v2}} and extended here, so
+cannot read both flags uses CHUNK_WRITE.  The encoding and checksum registries are established by
+{{I-D.haynes-nfsv4-flexfiles-v2-encoding-registry}} and {{I-D.haynes-nfsv4-flexfiles-v2-chunks}}, respectively, and extended here, so
 a client MAY hold a registry snapshot older than this document -- the
 fail-closed rule above is what makes that safe, and no synchronized
-release of the two documents is required for correctness.
+release of the registry and extension documents is required for correctness.
 
 ## Requirements Language
 
@@ -178,11 +273,12 @@ This document extends the flexible file v2 layout protocol family with
 one new operation (CHUNK_XOR_DELTA), one new error code
 (NFS4ERR_DELTA_INCOMPLETE), one new advisory-warning code
 (NFS4ERR_DELTA_LOG_FULL), and additions to two IANA registries
-established by {{I-D.haynes-nfsv4-flexfiles-v2}}: the Checksum
-Algorithm Registry and the Erasure Encoding Type Registry.  All
+established by {{Section 15.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}} and
+{{Section 6 of I-D.haynes-nfsv4-flexfiles-v2-encoding-registry}}: the Checksum
+Algorithm Registry and the Erasure Encoding Type Registry, respectively.  All
 mechanisms defined here reuse the chunk state machine, chunk_guard4
-CAS primitive, repair protocol, and layout-revocation paths defined in
-{{I-D.haynes-nfsv4-flexfiles-v2}}.
+CAS primitive and repair protocol in {{I-D.haynes-nfsv4-flexfiles-v2-chunks}}, and the
+layout-revocation paths in {{I-D.haynes-nfsv4-flexfiles-v2-layout}}.
 
 CHUNK_XOR_DELTA requires an NFSv4.2 data server supporting the
 required CHUNK operations and this optional extension. Encoding
@@ -192,18 +288,18 @@ uses its selected authorization protocol. This operation follows
 the same access checks as CHUNK_WRITE under that model.
 
 An anonymous stateid identifies neither a writer nor a delta epoch.
-The owner and guard identify an epoch; the base specification's
+The owner and guard identify an epoch; the base chunk protocol's
 originating-context, fencing, drain, and custody rules govern who
 can access or settle it ({{sec-revocation}}).
 
 # Terminology {#sec-terminology}
 
-The terms block, shard, chunk, chunk state machine, chunk
-generation, chunk owner, and projection are defined in
-{{I-D.haynes-nfsv4-flexfiles-v2}}, hereafter "the base
-specification".  This document uses them without redefinition, and
-cites the base specification again only when pointing at a specific
-rule or section within it.
+Layout and data-server terminology is defined in {{Section 3 of I-D.haynes-nfsv4-flexfiles-v2-layout}}.
+Chunk state, generation, owner, and lifecycle terminology is defined
+in {{I-D.haynes-nfsv4-flexfiles-v2-chunks}}. The encoding specifications define shards and
+projections. In encoding geometry, k is the number of data shards
+and m is the number of parity shards. In this document, "the base chunk protocol" refers to
+{{I-D.haynes-nfsv4-flexfiles-v2-chunks}}; layout and control requirements are cited separately.
 
 Additional terms defined by this document:
 
@@ -235,17 +331,16 @@ XOR-linear encoding:
   a linear combination in GF(2) of source bytes -- equivalently, an
   encoding where changing one source byte by delta D and applying
   the same D to each parity projection at the projection-specific
-  offset preserves encode-correctness.  FFV2_ENCODING_REPLICATED (as
+  offset preserves encode-correctness.  FFV2_ENCODING_REPLICATED (see {{Section 3 of I-D.haynes-nfsv4-flexfiles-v2-replicated}}; as
   the degenerate identity-encoding case; every mirror is a
   byte-identical replica), FFV2_ENCODING_MOJETTE_SYSTEMATIC (defined in
-  the Mojette Transform Encoding section of
-  {{I-D.haynes-nfsv4-flexfiles-v2}}; the underlying discrete
+  {{Section 3 of I-D.haynes-nfsv4-flexfiles-v2-mojette}}; the underlying discrete
   Radon transform is due to {{MOJETTE-1995}}), and
-  FFV2_ENCODING_XOR_PARITY are all XOR-linear AND systematic
+  FFV2_ENCODING_XOR_PARITY ({{Section 3 of I-D.haynes-nfsv4-flexfiles-v2-xor-parity}}) are all XOR-linear AND systematic
   (D_old readable from a single projection).
   FFV2_ENCODING_MOJETTE_NON_SYSTEMATIC is XOR-linear but not
   systematic: recovering D_old requires reading k projections and
-  inverting the transform.  FFV2_ENCODING_RS_VANDERMONDE is not
+  inverting the transform.  FFV2_ENCODING_RS_VANDERMONDE ({{Section 3 of I-D.haynes-nfsv4-flexfiles-v2-rs-vandermonde}}) is not
   XOR-linear at all (it is linear over GF(2^8), which requires
   per-coefficient multiplication that XOR alone does not express).
   Only the XOR-linear AND systematic subset qualifies for
@@ -277,15 +372,15 @@ CHUNK_XOR_DELTA MAY be used against a chunk if and only if both of
 the following hold, as determined by registry lookup against the
 chunk's governing layout:
 
-- The layout's declared encoding (see the base specification's
-  `ffv2_coding_type4` and the Erasure Encoding Type Registry in
-  {{I-D.haynes-nfsv4-flexfiles-v2}}) has the flag
+- The layout's declared encoding (see the layout's
+  `ffv2_encoding_type4` in {{Section 6.1 of I-D.haynes-nfsv4-flexfiles-v2-layout}} and the
+  Erasure Encoding Type Registry in {{Section 6 of I-D.haynes-nfsv4-flexfiles-v2-encoding-registry}}) has the flag
   EC_ENC_FLAGS_XOR_DELTA_CAPABLE set ({{sec-iana-encoding-flag}});
   i.e., the encoding is XOR-linear as defined in
   {{sec-terminology}}.
 - The layout's `ffv2m_checksum_algorithm` has the flag
   CHECKSUM_FLAGS_XOR_AFFINE set in the Checksum Algorithm
-  Registry defined in {{I-D.haynes-nfsv4-flexfiles-v2}}
+  Registry defined in {{Section 15.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}}
   ({{sec-iana-checksum-flag}}).
 
 Capability is thus a derived, static property of the (encoding,
@@ -303,8 +398,7 @@ in the document defining the encoding, the mapping from
 `(chunk_offset, byte_offset_within_chunk)` to the projection-local
 offset at which a delta is XORed.  For
 FFV2_ENCODING_MOJETTE_SYSTEMATIC this mapping is defined in the
-Mojette Transform Encoding section of
-{{I-D.haynes-nfsv4-flexfiles-v2}}.  For
+{{Section 3 of I-D.haynes-nfsv4-flexfiles-v2-mojette}}.  For
 FFV2_ENCODING_XOR_PARITY the mapping is trivial: for the parity
 projection the delta is XORed at the same offset as it appears in
 the source chunk.  For FFV2_ENCODING_REPLICATED the mapping is also
@@ -326,7 +420,7 @@ extension is out of scope here.
 ## OPERATION NUMBER AND DISPATCH
 
 Following the pattern in
-{{I-D.haynes-nfsv4-flexfiles-v2}} for CHUNK operations, this
+{{I-D.haynes-nfsv4-flexfiles-v2-chunks}} for CHUNK operations, this
 document allocates operation number 100 and adds
 corresponding arms to the argument and result unions.  All XDR
 definitions in this document use the language of {{RFC4506}}.
@@ -519,7 +613,7 @@ partial application is visible via CHUNK_READ; see
 
 Each chunk carries an envelope that includes a checksum computed
 over the chunk header followed by the chunk data, as defined in
-{{I-D.haynes-nfsv4-flexfiles-v2}}.  A delta write modifies
+{{I-D.haynes-nfsv4-flexfiles-v2-chunks}}.  A delta write modifies
 both parts of that sequence:
 
 - The chunk_data portion changes by the applied delta (byte-range
@@ -529,7 +623,7 @@ both parts of that sequence:
   header fields.
 
 The checksum algorithm registry defined by
-{{I-D.haynes-nfsv4-flexfiles-v2}} MUST be extended with a
+{{Section 15.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}} MUST be extended with a
 boolean capability flag CHECKSUM_FLAGS_XOR_AFFINE
 ({{sec-iana-checksum-flag}}).  CHECKSUM_ALG_CRC32 and
 CHECKSUM_ALG_CRC32C set this flag; CHECKSUM_ALG_FLETCHER4 and the
@@ -569,7 +663,7 @@ silently yields the wrong value.
 
 At CHUNK_FINALIZE time the data server MUST include the newly computed
 envelope checksum in its response, in the same field
-{{I-D.haynes-nfsv4-flexfiles-v2}} uses for CHUNK_WRITE-driven
+{{I-D.haynes-nfsv4-flexfiles-v2-chunks}} uses for CHUNK_WRITE-driven
 finalization.  A client that participated in the epoch SHOULD verify
 this against its own predicted post-delta checksum computed from D_old
 and the delta sequence (using the same affine identity above); a
@@ -646,7 +740,7 @@ needed log. A local COMMIT does not prove that every projection has
 committed. No separate global-completion signal is introduced.
 
 The chunk-generation retention rule defined in
-{{I-D.haynes-nfsv4-flexfiles-v2}} -- that a data server retains the
+{{I-D.haynes-nfsv4-flexfiles-v2-chunks}} -- that a data server retains the
 last COMMITTED generation of each chunk until superseded by a newer
 COMMIT -- applies unchanged.  The delta log is auxiliary state that
 lives alongside the PENDING/FINALIZED generation being built up, not
@@ -673,8 +767,7 @@ chunk are NOT supported in this specification; the second client
 receives NFS4ERR_CHUNK_GUARDED on its EPOCH_OPEN and MUST fall back to
 CHUNK_WRITE.  Future extensions MAY relax this constraint by
 introducing per-bin versioning; that machinery is not required for the
-HPC checkpoint workload, whose block-alignment discipline (see the Use
-Cases section of {{I-D.haynes-nfsv4-flexfiles-v2}}) already gives
+HPC checkpoint workload, whose block-alignment discipline (see the {{Section 5 of I-D.haynes-nfsv4-flexfiles-v2-requirements}}) already gives
 stable per-chunk ownership within a checkpoint interval.
 
 ## Split-Open Recovery {#sec-split-open}
@@ -713,8 +806,7 @@ retransmit, not rejected with NFS4ERR_CHUNK_GUARDED.
 
 # Interaction with the Chunk State Machine {#sec-state-machine}
 
-The Chunk State Machine section of
-{{I-D.haynes-nfsv4-flexfiles-v2}} defines the chunk state
+{{Section 6.6 of I-D.haynes-nfsv4-flexfiles-v2-chunks}} defines the chunk state
 machine with three main states -- PENDING, FINALIZED, COMMITTED --
 and the operations that transition between them.  This document adds
 no new states and no new transitions.  It defines CHUNK_XOR_DELTA as
@@ -723,17 +815,17 @@ CHUNK_WRITE_REPAIR.
 
 ## Visibility Rules
 
-The rule from {{I-D.haynes-nfsv4-flexfiles-v2}} that
+The rule from {{I-D.haynes-nfsv4-flexfiles-v2-chunks}} that
 ordinary readers observe the most recent COMMITTED generation
 applies without modification. Originating-writer and authorized
-repair-custody visibility retain the base specification's rules.  In particular:
+repair-custody visibility retain the base chunk protocol's rules.  In particular:
 
 - Deltas in an unsettled epoch MUST NOT become globally visible.
   Ordinary readers observe them only after CHUNK_FINALIZE and
   CHUNK_COMMIT establish the committed generation.
 - During an open epoch the data server retains the prior COMMITTED chunk
   contents (already required by
-  {{I-D.haynes-nfsv4-flexfiles-v2}} for concurrent-reader
+  {{I-D.haynes-nfsv4-flexfiles-v2-chunks}} for concurrent-reader
   consistency).  CHUNK_READ served from that state is unchanged by
   any number of applied deltas.
 
@@ -759,7 +851,7 @@ open delta epoch, the data server MUST:
 
 NFS4ERR_DELTA_INCOMPLETE reports that a gap exists, not which
 sequence numbers are missing: the CHUNK_FINALIZE result union defined
-in {{I-D.haynes-nfsv4-flexfiles-v2}} carries no missing-seq array, and
+in {{I-D.haynes-nfsv4-flexfiles-v2-chunks}} carries no missing-seq array, and
 this document does not add one.  Recovery is driven from the client's
 own record instead, which is sufficient because the set of deltas the
 client has issued without a success response is a superset of the set
@@ -795,10 +887,10 @@ bounded by the delta-log capacity divided by the mean delta size,
 typically low hundreds of entries.  Carrying the array would put
 delta-epoch state in a result union returned by every CHUNK_FINALIZE,
 including the ones that finalize ordinary CHUNK_WRITE generations, so
-this document leaves the base specification's commit path untouched.
+this document leaves the base chunk protocol's commit path untouched.
 
 The CHUNK_COMMIT semantics of
-{{I-D.haynes-nfsv4-flexfiles-v2}} apply unchanged: the
+{{I-D.haynes-nfsv4-flexfiles-v2-chunks}} apply unchanged: the
 FINALIZED generation becomes COMMITTED atomically.
 
 ## CHUNK_ROLLBACK Semantics for a Delta Epoch
@@ -824,8 +916,8 @@ waits for a coherent committed outcome. Otherwise the metadata server
 MUST withdraw obsolete mutation access and establish the selected
 coupling model's admitted-I/O drain barrier before transferring
 custody or authorizing coordinator-driven rollback. Under loose
-coupling this is the base specification's synthetic-credential
-fencing barrier; layout recall or lease expiry alone is insufficient.
+coupling this is the layout's synthetic-credential
+fencing barrier in {{Section 4.2 of I-D.haynes-nfsv4-flexfiles-v2-layout}}; layout recall or lease expiry alone is insufficient.
 
 The designated repair actor uses the base escrow and adoption
 operations and names each generation by its exact recorded owner
@@ -846,7 +938,7 @@ the base repair rules. Loose coupling provides no data-server-observed
 metadata-client lease from which to infer a wall-clock rollback bound.
 
 Steady-state repair against a coherent COMMITTED generation is
-unchanged from {{I-D.haynes-nfsv4-flexfiles-v2}}.
+unchanged from {{I-D.haynes-nfsv4-flexfiles-v2-chunks}}.
 
 # Layout Revocation and Stateid Semantics {#sec-revocation}
 
@@ -907,7 +999,7 @@ The effect of the script is to remove leading blank space from each
 line, plus a sentinel sequence of "///".
 
 The XDR extracted from this document is not self-contained: it
-amends the XDR of {{RFC7863}} and {{I-D.haynes-nfsv4-flexfiles-v2}},
+amends the XDR of {{RFC7863}} and {{I-D.haynes-nfsv4-flexfiles-v2-chunks}},
 and the amendment blocks are to be placed at the extension points
 those documents define.
 
@@ -935,7 +1027,7 @@ waits for closure or explicitly rolls back.
 ## Transport Security
 
 The transport-security requirements and deployment model of
-{{I-D.haynes-nfsv4-flexfiles-v2}} apply to CHUNK_XOR_DELTA as
+{{Section 19.1 of I-D.haynes-nfsv4-flexfiles-v2-layout}} apply to CHUNK_XOR_DELTA as
 they do to CHUNK_WRITE. This extension adds no separate mandatory
 transport-security profile.
 
@@ -943,7 +1035,7 @@ Integrity protection is RECOMMENDED for delta traffic. Delta
 requests carry no independent checksum of the request bytes, and
 the stored chunk checksum does not authenticate an incoming request.
 Protection can be provided by RPCSEC_GSS integrity or privacy, or
-RPC-over-TLS, under the base specification's rules. An AUTH_SYS
+RPC-over-TLS, under the layout's transport-security rules. An AUTH_SYS
 deployment retains the base model's trust in clients and its network;
 selecting a delta operation does not change that trust model.
 
@@ -1009,7 +1101,7 @@ chunk in question; no additional confidentiality boundary is crossed.
 
 Deployments that wish to further narrow the writer set for a file MAY
 set the layout flag FFV2_FLAGS_DELTA_OWNER_ONLY (defined here,
-registered against `ffv2_layout_flags4`).  When set on a layout, data
+registered against `ffv2_flags4` in {{Section 6.2.1 of I-D.haynes-nfsv4-flexfiles-v2-layout}}).  When set on a layout, data
 servers MUST reject CHUNK_XOR_DELTA whose `cxda_owner` does not match
 the `chunk_owner4` of the current COMMITTED generation of the target
 chunk.  This restricts delta epochs to the writer who last wrote the
@@ -1034,13 +1126,12 @@ the capability conjunction structurally excludes them.
 # IANA Considerations {#sec-iana}
 
 Following the pattern established by the flexible file v2 layout family
-({{I-D.haynes-nfsv4-flexfiles-v2}}) that operation numbers
+({{I-D.haynes-nfsv4-flexfiles-v2-chunks}} and {{I-D.haynes-nfsv4-trusted-stateids}}) that operation numbers
 in the NFSv4.2 opnum space are assigned by publication of the
 specifying document, operation number 100 is assigned to
 CHUNK_XOR_DELTA by publication of this document.  No IANA action
-is requested for the operation number.  100 was the next value
-available above the range {{I-D.haynes-nfsv4-flexfiles-v2}} and the
-proxy server document allocate.
+is requested for the operation number.  The preceding operation assignments are specified by {{I-D.haynes-nfsv4-flexfiles-v2-chunks}},
+{{I-D.haynes-nfsv4-trusted-stateids}}, and {{I-D.haynes-nfsv4-flexfiles-v2-proxy-server}}.
 
 Opcode values MUST NOT overlap across family documents; a future
 extension MUST take the next available value, and MUST NOT re-use any
@@ -1052,7 +1143,7 @@ This document requests the following IANA actions:
 
 Add a new column named "XOR-Delta-Capable" (boolean) to the
 "Flexible File Version 2 Layout Type Erasure Coding Type Registry"
-defined in {{I-D.haynes-nfsv4-flexfiles-v2}}.
+defined in {{Section 6 of I-D.haynes-nfsv4-flexfiles-v2-encoding-registry}}.
 The column is called EC_ENC_FLAGS_XOR_DELTA_CAPABLE in prose
 references.
 
@@ -1086,7 +1177,7 @@ Initial assignments:
 
 Add a new column named "XOR-Affine" (boolean) to the
 "Flexible File Version 2 Layout Type Checksum Algorithm Registry"
-defined in {{I-D.haynes-nfsv4-flexfiles-v2}}.  The column is
+defined in {{Section 15.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}}.  The column is
 called CHECKSUM_FLAGS_XOR_AFFINE in prose references.
 
 Set for algorithms that satisfy the XOR-affine identity defined
@@ -1118,7 +1209,7 @@ correct answer for every entry, including CHECKSUM_ALG_NONE
 
 ## New Error Codes
 
-Following the pattern established by {{I-D.haynes-nfsv4-flexfiles-v2}}
+Following the pattern established by {{I-D.haynes-nfsv4-flexfiles-v2-chunks}}
 that nfsstat4 codes scoped to the flexible file v2 layout protocol
 family are assigned by publication of the specifying document (no IANA
 nfsstat4 registry exists), this document assigns the codes in
@@ -1146,21 +1237,20 @@ NFS4ERR_DELTA_LOG_FULL:
   one.
 
 No IANA action is requested for these codes.  The values 10110 and
-10111 are chosen to sit above the base specification's cluster (10100 =
+10111 are chosen to sit above the base chunk protocol's cluster (10100 =
 NFS4ERR_CHUNK_GUARDED and neighbors) with a gap for future
 CHUNK operation codes.
 
 ## New Layout Flag
 
-Following the same pattern (no IANA registry for flexible file v2 layout
-flags), this document assigns:
+Following the layout flag definition in {{Section 6.2.1 of I-D.haynes-nfsv4-flexfiles-v2-layout}}, this document assigns:
 
 - FFV2_FLAGS_DELTA_OWNER_ONLY = 0x00000100: restricts
   CHUNK_XOR_DELTA epochs to the current chunk_owner4 of the target
   chunk.
 
 The bit value 0x00000100 is chosen to sit clear of
-FFV2_FLAGS_ONLY_ONE_WRITER (0x00000010, base specification) and the
+FFV2_FLAGS_ONLY_ONE_WRITER (0x00000010, {{Section 6.2.1 of I-D.haynes-nfsv4-flexfiles-v2-layout}}) and the
 low-order bits inherited from ff_flags4.  No IANA action is
 requested.
 
@@ -1182,7 +1272,7 @@ a canonical HPC checkpoint workload.
   every 10 seconds, distributed across its 1 GiB region as 256
   independent 4 KiB writes
 - Ranks are block-aligned per the HPC guidance in
-  {{I-D.haynes-nfsv4-flexfiles-v2}}; no two ranks write
+  {{Section 5 of I-D.haynes-nfsv4-flexfiles-v2-requirements}}; no two ranks write
   into the same 2 MiB stripe within a single checkpoint interval
 - CHECKSUM_ALG_CRC32C checksums (XOR-affine)
 - Twelve data servers, one per projection
@@ -1247,7 +1337,7 @@ For each 4 KiB write the client:
    CHUNK_COMMIT on every affected chunk.
 
 Step 4 is needed because the base CHUNK_WRITE path in
-{{I-D.haynes-nfsv4-flexfiles-v2}} is a whole-chunk-generation
+{{I-D.haynes-nfsv4-flexfiles-v2-chunks}} is a whole-chunk-generation
 producer with no small-write fast path.  For delta-eligible
 encodings, CHUNK_XOR_DELTA is what the client uses to update the
 data shard alongside the parity shards.
@@ -1272,7 +1362,7 @@ sizes stated there -- and not protocol guarantees.  They vary with
 workload, encoding parameters, chunk size, and fabric topology, and
 the assumptions they rest on are listed after the table.
 
-Path A = CHUNK_WRITE (from {{I-D.haynes-nfsv4-flexfiles-v2}});
+Path A = CHUNK_WRITE (from {{I-D.haynes-nfsv4-flexfiles-v2-chunks}});
 Path B = CHUNK_XOR_DELTA (this document).
 
 | Metric                        |    Path A |    Path B |  Ratio |
