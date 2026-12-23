@@ -934,16 +934,18 @@ waits for closure or explicitly rolls back.
 
 ## Transport Security
 
-CHUNK_XOR_DELTA MUST be issued over a transport that provides
-integrity protection at the RPC layer (for example RPCSEC_GSS with
-krb5i {{RFC5661}}, or an equivalent mechanism).  This requirement
-binds regardless of the transport-security posture of any other
-flexible file v2 layout data-server operation: a delta write applied
-to a projection whose integrity is not authenticated is
-indistinguishable at the data server from a forged write and cannot be
-reconciled by any downstream mechanism defined in this document.  The
-wire XDR carries no confidentiality of its own and its integrity is
-not self-authenticating.
+The transport-security requirements and deployment model of
+{{I-D.haynes-nfsv4-flexfiles-v2}} apply to CHUNK_XOR_DELTA as
+they do to CHUNK_WRITE. This extension adds no separate mandatory
+transport-security profile.
+
+Integrity protection is RECOMMENDED for delta traffic. Delta
+requests carry no independent checksum of the request bytes, and
+the stored chunk checksum does not authenticate an incoming request.
+Protection can be provided by RPCSEC_GSS integrity or privacy, or
+RPC-over-TLS, under the base specification's rules. An AUTH_SYS
+deployment retains the base model's trust in clients and its network;
+selecting a delta operation does not change that trust model.
 
 ## Denial of Service via Open Epochs
 
