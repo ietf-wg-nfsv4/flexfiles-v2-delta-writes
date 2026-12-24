@@ -21,27 +21,27 @@
       "section": "6"
     },
     {
-      "document": "I-D.haynes-nfsv4-flexfiles-v2-layout",
+      "document": "I-D.haynes-nfsv4-flexfiles-v2",
       "anchor": "@Definitions",
       "section": "3"
     },
     {
-      "document": "I-D.haynes-nfsv4-flexfiles-v2-layout",
+      "document": "I-D.haynes-nfsv4-flexfiles-v2",
       "anchor": "fig-ffv2_encoding_type4",
       "section": "6.1"
     },
     {
-      "document": "I-D.haynes-nfsv4-flexfiles-v2-layout",
+      "document": "I-D.haynes-nfsv4-flexfiles-v2",
       "anchor": "sec-Fencing-Clients",
       "section": "4.2"
     },
     {
-      "document": "I-D.haynes-nfsv4-flexfiles-v2-layout",
+      "document": "I-D.haynes-nfsv4-flexfiles-v2",
       "anchor": "sec-ffv2_flags4",
       "section": "6.2.1"
     },
     {
-      "document": "I-D.haynes-nfsv4-flexfiles-v2-layout",
+      "document": "I-D.haynes-nfsv4-flexfiles-v2",
       "anchor": "sec-tls",
       "section": "19.1"
     },

@@ -8,11 +8,20 @@ consensus: true
 ipr: trust200902
 area: General
 workgroup: Network File System Version 4
-keyword: [pNFS, flexfiles, erasure coding, Mojette, XOR, HPC]
-
-stand_alone: yes
-pi: [toc, sortrefs, symrefs, docmapping, comments]
-
+keyword:
+- pNFS
+- flexfiles
+- erasure coding
+- Mojette
+- XOR
+- HPC
+stand_alone: true
+pi:
+- toc
+- sortrefs
+- symrefs
+- docmapping
+- comments
 venue:
   group: Network File System Version 4
   type: Working Group
@@ -20,14 +29,11 @@ venue:
   arch: https://mailarchive.ietf.org/arch/browse/nfsv4/
   github: ietf-wg-nfsv4/flexfiles-v2-delta-writes
   latest: https://ietf-wg-nfsv4.github.io/flexfiles-v2-delta-writes/draft-haynes-nfsv4-flexfiles-v2-delta-writes.html
-
 author:
- -
-    ins: T. Haynes
-    name: Thomas Haynes
-    organization: Hammerspace
-    email: loghyr@gmail.com
-
+- ins: T. Haynes
+  name: Thomas Haynes
+  email: loghyr@gmail.com
+  org: Hammerspace
 normative:
   I-D.haynes-nfsv4-flexfiles-v2-chunks:
     title: Chunk Substrate and Operations for the Flexible File Version 2 Layout
@@ -37,8 +43,8 @@ normative:
       name: Thomas Haynes
     seriesinfo:
       Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-chunks-00
-    date: '2026-12-23'
-    target: https://github.com/loghyr/flexfiles-v2-chunks
+    date: '2026-12-24'
+    target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-chunks-00
     display: CHUNKS
   I-D.haynes-nfsv4-flexfiles-v2-encoding-registry:
     title: Encoding Framework and Registry for the Flexible File Version 2 Layout
@@ -48,19 +54,19 @@ normative:
       name: Thomas Haynes
     seriesinfo:
       Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-encoding-registry-00
-    date: '2026-12-23'
-    target: https://github.com/loghyr/flexfiles-v2-encoding-registry
+    date: '2026-12-24'
+    target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-encoding-registry-00
     display: ENCODINGS
-  I-D.haynes-nfsv4-flexfiles-v2-layout:
-    title: The Flexible File Version 2 Layout Type
+  I-D.haynes-nfsv4-flexfiles-v2:
+    title: Parallel NFS (pNFS) Flexible File Layout Version 2
     author:
     - ins: T. Haynes
       name: Thomas Haynes
     seriesinfo:
-      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-layout-00
-    date: '2026-12-23'
-    target: https://github.com/loghyr/flexfiles-v2-layout
-    display: LAYOUT
+      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-10
+    date: '2026-12-24'
+    target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-10
+    display: BASE
   I-D.haynes-nfsv4-flexfiles-v2-mojette:
     title: Mojette Transform Encodings for the Flexible File Version 2 Layout
       Type
@@ -69,8 +75,8 @@ normative:
       name: Thomas Haynes
     seriesinfo:
       Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-mojette-00
-    date: '2026-12-23'
-    target: https://github.com/loghyr/flexfiles-v2-mojette
+    date: '2026-12-24'
+    target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-mojette-00
     display: MOJETTE
   I-D.haynes-nfsv4-flexfiles-v2-replicated:
     title: REPLICATED Encoding for the Flexible File Version 2 Layout Type
@@ -79,8 +85,8 @@ normative:
       name: Thomas Haynes
     seriesinfo:
       Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-replicated-00
-    date: '2026-12-23'
-    target: https://github.com/loghyr/flexfiles-v2-replicated
+    date: '2026-12-24'
+    target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-replicated-00
     display: REPLICATED
   I-D.haynes-nfsv4-flexfiles-v2-rs-vandermonde:
     title: Reed-Solomon Vandermonde Encoding for the Flexible File Version 2
@@ -90,8 +96,8 @@ normative:
       name: Thomas Haynes
     seriesinfo:
       Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-rs-vandermonde-00
-    date: '2026-12-23'
-    target: https://github.com/loghyr/flexfiles-v2-rs-vandermonde
+    date: '2026-12-24'
+    target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-rs-vandermonde-00
     display: RS
   I-D.haynes-nfsv4-trusted-stateids:
     title: pNFS Trusted Stateid Control Protocol
@@ -100,8 +106,8 @@ normative:
       name: Thomas Haynes
     seriesinfo:
       Internet-Draft: draft-haynes-nfsv4-trusted-stateids-00
-    date: '2026-12-23'
-    target: https://github.com/loghyr/trusted-stateids
+    date: '2026-12-24'
+    target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-trusted-stateids-00
     display: TRUST
   I-D.haynes-nfsv4-flexfiles-v2-xor-parity:
     title: XOR Parity Encoding for the Flexible File Version 2 Layout Type
@@ -110,12 +116,12 @@ normative:
       name: Thomas Haynes
     seriesinfo:
       Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-xor-parity-00
-    date: '2026-12-23'
-    target: https://github.com/loghyr/flexfiles-v2-xor-parity
+    date: '2026-12-24'
+    target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-xor-parity-00
     display: XOR
-  RFC7863:
-  RFC4506:
-  RFC5661:
+  RFC7863: null
+  RFC4506: null
+  RFC5661: null
 informative:
   I-D.haynes-nfsv4-flexfiles-v2-proxy-server:
     title: Proxy-Driven Server for Flexible Files Version 2
@@ -123,9 +129,9 @@ informative:
     - ins: T. Haynes
       name: Thomas Haynes
     seriesinfo:
-      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-proxy-server-00
-    date: '2026-12-23'
-    target: https://github.com/ietf-wg-nfsv4/flexfiles-v2-proxy-server
+      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-proxy-server-05
+    date: '2026-12-24'
+    target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-proxy-server-05
     display: PROXY
   I-D.haynes-nfsv4-flexfiles-v2-requirements:
     title: Requirements and Rationale for the Flexible File Version 2 Layout
@@ -135,11 +141,12 @@ informative:
       name: Thomas Haynes
     seriesinfo:
       Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-requirements-00
-    date: '2026-12-23'
-    target: https://github.com/loghyr/flexfiles-v2-requirements
+    date: '2026-12-24'
+    target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-requirements-00
     display: REQUIREMENTS
   POSIX:
-    title: "IEEE Standard for Information Technology--Portable Operating System Interface (POSIX) Base Specifications, Issue 8"
+    title: IEEE Standard for Information Technology--Portable Operating System
+      Interface (POSIX) Base Specifications, Issue 8
     author:
     - org: IEEE
     - org: The Open Group
@@ -148,13 +155,13 @@ informative:
     date: 2024
     target: https://standards.ieee.org/ieee/1003.1/7700/
   MOJETTE-1995:
-    title: "The Mojette Transform: Application to Image Coding"
+    title: 'The Mojette Transform: Application to Image Coding'
     author:
-      - name: J-P. Guédon
-        asciiFullname: J-P. Guedon
-        asciiSurname: Guedon
-        asciiInitials: J-P.
-      - name: N. Normand
+    - name: "J-P. Gu\xE9don"
+      asciiFullname: J-P. Guedon
+      asciiSurname: Guedon
+      asciiInitials: J-P.
+    - name: N. Normand
     date: 1995
 
 --- abstract
@@ -278,7 +285,7 @@ established by {{Section 15.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}} and
 Algorithm Registry and the Erasure Encoding Type Registry, respectively.  All
 mechanisms defined here reuse the chunk state machine, chunk_guard4
 CAS primitive and repair protocol in {{I-D.haynes-nfsv4-flexfiles-v2-chunks}}, and the
-layout-revocation paths in {{I-D.haynes-nfsv4-flexfiles-v2-layout}}.
+layout-revocation paths in {{I-D.haynes-nfsv4-flexfiles-v2}}.
 
 CHUNK_XOR_DELTA requires an NFSv4.2 data server supporting the
 required CHUNK operations and this optional extension. Encoding
@@ -294,7 +301,7 @@ can access or settle it ({{sec-revocation}}).
 
 # Terminology {#sec-terminology}
 
-Layout and data-server terminology is defined in {{Section 3 of I-D.haynes-nfsv4-flexfiles-v2-layout}}.
+Layout and data-server terminology is defined in {{Section 3 of I-D.haynes-nfsv4-flexfiles-v2}}.
 Chunk state, generation, owner, and lifecycle terminology is defined
 in {{I-D.haynes-nfsv4-flexfiles-v2-chunks}}. The encoding specifications define shards and
 projections. In encoding geometry, k is the number of data shards
@@ -373,7 +380,7 @@ the following hold, as determined by registry lookup against the
 chunk's governing layout:
 
 - The layout's declared encoding (see the layout's
-  `ffv2_encoding_type4` in {{Section 6.1 of I-D.haynes-nfsv4-flexfiles-v2-layout}} and the
+  `ffv2_encoding_type4` in {{Section 6.1 of I-D.haynes-nfsv4-flexfiles-v2}} and the
   Erasure Encoding Type Registry in {{Section 6 of I-D.haynes-nfsv4-flexfiles-v2-encoding-registry}}) has the flag
   EC_ENC_FLAGS_XOR_DELTA_CAPABLE set ({{sec-iana-encoding-flag}});
   i.e., the encoding is XOR-linear as defined in
@@ -917,7 +924,7 @@ MUST withdraw obsolete mutation access and establish the selected
 coupling model's admitted-I/O drain barrier before transferring
 custody or authorizing coordinator-driven rollback. Under loose
 coupling this is the layout's synthetic-credential
-fencing barrier in {{Section 4.2 of I-D.haynes-nfsv4-flexfiles-v2-layout}}; layout recall or lease expiry alone is insufficient.
+fencing barrier in {{Section 4.2 of I-D.haynes-nfsv4-flexfiles-v2}}; layout recall or lease expiry alone is insufficient.
 
 The designated repair actor uses the base escrow and adoption
 operations and names each generation by its exact recorded owner
@@ -1027,7 +1034,7 @@ waits for closure or explicitly rolls back.
 ## Transport Security
 
 The transport-security requirements and deployment model of
-{{Section 19.1 of I-D.haynes-nfsv4-flexfiles-v2-layout}} apply to CHUNK_XOR_DELTA as
+{{Section 19.1 of I-D.haynes-nfsv4-flexfiles-v2}} apply to CHUNK_XOR_DELTA as
 they do to CHUNK_WRITE. This extension adds no separate mandatory
 transport-security profile.
 
@@ -1101,7 +1108,7 @@ chunk in question; no additional confidentiality boundary is crossed.
 
 Deployments that wish to further narrow the writer set for a file MAY
 set the layout flag FFV2_FLAGS_DELTA_OWNER_ONLY (defined here,
-registered against `ffv2_flags4` in {{Section 6.2.1 of I-D.haynes-nfsv4-flexfiles-v2-layout}}).  When set on a layout, data
+registered against `ffv2_flags4` in {{Section 6.2.1 of I-D.haynes-nfsv4-flexfiles-v2}}).  When set on a layout, data
 servers MUST reject CHUNK_XOR_DELTA whose `cxda_owner` does not match
 the `chunk_owner4` of the current COMMITTED generation of the target
 chunk.  This restricts delta epochs to the writer who last wrote the
@@ -1243,14 +1250,14 @@ CHUNK operation codes.
 
 ## New Layout Flag
 
-Following the layout flag definition in {{Section 6.2.1 of I-D.haynes-nfsv4-flexfiles-v2-layout}}, this document assigns:
+Following the layout flag definition in {{Section 6.2.1 of I-D.haynes-nfsv4-flexfiles-v2}}, this document assigns:
 
 - FFV2_FLAGS_DELTA_OWNER_ONLY = 0x00000100: restricts
   CHUNK_XOR_DELTA epochs to the current chunk_owner4 of the target
   chunk.
 
 The bit value 0x00000100 is chosen to sit clear of
-FFV2_FLAGS_ONLY_ONE_WRITER (0x00000010, {{Section 6.2.1 of I-D.haynes-nfsv4-flexfiles-v2-layout}}) and the
+FFV2_FLAGS_ONLY_ONE_WRITER (0x00000010, {{Section 6.2.1 of I-D.haynes-nfsv4-flexfiles-v2}}) and the
 low-order bits inherited from ff_flags4.  No IANA action is
 requested.
 
