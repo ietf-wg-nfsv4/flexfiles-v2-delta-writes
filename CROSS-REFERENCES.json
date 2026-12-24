@@ -1,9 +1,39 @@
 {
   "targets": [
     {
+      "document": "I-D.haynes-nfsv4-flexfiles-v2",
+      "anchor": "@Definitions",
+      "section": "3"
+    },
+    {
+      "document": "I-D.haynes-nfsv4-flexfiles-v2",
+      "anchor": "fig-ffv2_encoding_type4",
+      "section": "6.1"
+    },
+    {
+      "document": "I-D.haynes-nfsv4-flexfiles-v2",
+      "anchor": "sec-Fencing-Clients",
+      "section": "4.2"
+    },
+    {
+      "document": "I-D.haynes-nfsv4-flexfiles-v2",
+      "anchor": "sec-ffv2-replicated-binding",
+      "section": "19.3"
+    },
+    {
+      "document": "I-D.haynes-nfsv4-flexfiles-v2",
+      "anchor": "sec-ffv2_flags4",
+      "section": "6.2.1"
+    },
+    {
+      "document": "I-D.haynes-nfsv4-flexfiles-v2",
+      "anchor": "sec-tls",
+      "section": "20.1"
+    },
+    {
       "document": "I-D.haynes-nfsv4-flexfiles-v2-chunks",
       "anchor": "@Checksum Algorithm Registry",
-      "section": "15.4"
+      "section": "16.4"
     },
     {
       "document": "I-D.haynes-nfsv4-flexfiles-v2-chunks",
@@ -21,38 +51,8 @@
       "section": "6"
     },
     {
-      "document": "I-D.haynes-nfsv4-flexfiles-v2",
-      "anchor": "@Definitions",
-      "section": "3"
-    },
-    {
-      "document": "I-D.haynes-nfsv4-flexfiles-v2",
-      "anchor": "fig-ffv2_encoding_type4",
-      "section": "6.1"
-    },
-    {
-      "document": "I-D.haynes-nfsv4-flexfiles-v2",
-      "anchor": "sec-Fencing-Clients",
-      "section": "4.2"
-    },
-    {
-      "document": "I-D.haynes-nfsv4-flexfiles-v2",
-      "anchor": "sec-ffv2_flags4",
-      "section": "6.2.1"
-    },
-    {
-      "document": "I-D.haynes-nfsv4-flexfiles-v2",
-      "anchor": "sec-tls",
-      "section": "19.1"
-    },
-    {
       "document": "I-D.haynes-nfsv4-flexfiles-v2-mojette",
       "anchor": "sec-mojette-encoding",
-      "section": "3"
-    },
-    {
-      "document": "I-D.haynes-nfsv4-flexfiles-v2-replicated",
-      "anchor": "sec-encoding-replicated",
       "section": "3"
     },
     {

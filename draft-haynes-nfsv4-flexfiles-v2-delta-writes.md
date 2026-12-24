@@ -35,6 +35,16 @@ author:
   email: loghyr@gmail.com
   org: Hammerspace
 normative:
+  I-D.haynes-nfsv4-flexfiles-v2:
+    title: Parallel NFS (pNFS) Flexible File Layout Version 2
+    author:
+    - ins: T. Haynes
+      name: Thomas Haynes
+    seriesinfo:
+      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-10
+    date: '2026-12-24'
+    target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-10
+    display: BASE
   I-D.haynes-nfsv4-flexfiles-v2-chunks:
     title: Chunk Substrate and Operations for the Flexible File Version 2 Layout
       Type
@@ -47,8 +57,7 @@ normative:
     target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-chunks-00
     display: CHUNKS
   I-D.haynes-nfsv4-flexfiles-v2-encoding-registry:
-    title: Encoding Framework and Registry for the Flexible File Version 2 Layout
-      Type
+    title: Encoding Framework and Registry
     author:
     - ins: T. Haynes
       name: Thomas Haynes
@@ -57,19 +66,8 @@ normative:
     date: '2026-12-24'
     target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-encoding-registry-00
     display: ENCODINGS
-  I-D.haynes-nfsv4-flexfiles-v2:
-    title: Parallel NFS (pNFS) Flexible File Layout Version 2
-    author:
-    - ins: T. Haynes
-      name: Thomas Haynes
-    seriesinfo:
-      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-10
-    date: '2026-12-24'
-    target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-10
-    display: BASE
   I-D.haynes-nfsv4-flexfiles-v2-mojette:
-    title: Mojette Transform Encodings for the Flexible File Version 2 Layout
-      Type
+    title: Mojette Transform Encodings
     author:
     - ins: T. Haynes
       name: Thomas Haynes
@@ -78,19 +76,8 @@ normative:
     date: '2026-12-24'
     target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-mojette-00
     display: MOJETTE
-  I-D.haynes-nfsv4-flexfiles-v2-replicated:
-    title: REPLICATED Encoding for the Flexible File Version 2 Layout Type
-    author:
-    - ins: T. Haynes
-      name: Thomas Haynes
-    seriesinfo:
-      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-replicated-00
-    date: '2026-12-24'
-    target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-replicated-00
-    display: REPLICATED
   I-D.haynes-nfsv4-flexfiles-v2-rs-vandermonde:
-    title: Reed-Solomon Vandermonde Encoding for the Flexible File Version 2
-      Layout Type
+    title: Reed-Solomon Vandermonde Encoding
     author:
     - ins: T. Haynes
       name: Thomas Haynes
@@ -99,6 +86,16 @@ normative:
     date: '2026-12-24'
     target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-rs-vandermonde-00
     display: RS
+  I-D.haynes-nfsv4-flexfiles-v2-xor-parity:
+    title: XOR Parity Encoding
+    author:
+    - ins: T. Haynes
+      name: Thomas Haynes
+    seriesinfo:
+      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-xor-parity-00
+    date: '2026-12-24'
+    target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-xor-parity-00
+    display: XOR
   I-D.haynes-nfsv4-trusted-stateids:
     title: pNFS Trusted Stateid Control Protocol
     author:
@@ -109,19 +106,9 @@ normative:
     date: '2026-12-24'
     target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-trusted-stateids-00
     display: TRUST
-  I-D.haynes-nfsv4-flexfiles-v2-xor-parity:
-    title: XOR Parity Encoding for the Flexible File Version 2 Layout Type
-    author:
-    - ins: T. Haynes
-      name: Thomas Haynes
-    seriesinfo:
-      Internet-Draft: draft-haynes-nfsv4-flexfiles-v2-xor-parity-00
-    date: '2026-12-24'
-    target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-xor-parity-00
-    display: XOR
-  RFC7863: null
   RFC4506: null
   RFC5661: null
+  RFC7863: null
 informative:
   I-D.haynes-nfsv4-flexfiles-v2-proxy-server:
     title: Proxy-Driven Server for Flexible Files Version 2
@@ -144,6 +131,15 @@ informative:
     date: '2026-12-24'
     target: https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-requirements-00
     display: REQUIREMENTS
+  MOJETTE-1995:
+    title: 'The Mojette Transform: Application to Image Coding'
+    author:
+    - name: "J-P. Gu\xE9don"
+      asciiFullname: J-P. Guedon
+      asciiSurname: Guedon
+      asciiInitials: J-P.
+    - name: N. Normand
+    date: 1995
   POSIX:
     title: IEEE Standard for Information Technology--Portable Operating System
       Interface (POSIX) Base Specifications, Issue 8
@@ -154,15 +150,6 @@ informative:
       IEEE: Std 1003.1-2024
     date: 2024
     target: https://standards.ieee.org/ieee/1003.1/7700/
-  MOJETTE-1995:
-    title: 'The Mojette Transform: Application to Image Coding'
-    author:
-    - name: "J-P. Gu\xE9don"
-      asciiFullname: J-P. Guedon
-      asciiSurname: Guedon
-      asciiInitials: J-P.
-    - name: N. Normand
-    date: 1995
 
 --- abstract
 
@@ -251,7 +238,7 @@ The client determines capability for a given layout by looking up
 the layout's declared encoding in the Erasure Encoding Type
 Registry and its `ffv2m_checksum_algorithm` in the Checksum
 Algorithm Registry, established by {{Section 6 of I-D.haynes-nfsv4-flexfiles-v2-encoding-registry}} and
-{{Section 15.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}}, respectively.  When both
+{{Section 16.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}}, respectively.  When both
 registry flags are set the client MAY issue CHUNK_XOR_DELTA against
 that layout; when either is clear it MUST NOT.  No new field is
 added to `ffv2_mirror4`; capability is fully derivable from fields
@@ -280,7 +267,7 @@ This document extends the flexible file v2 layout protocol family with
 one new operation (CHUNK_XOR_DELTA), one new error code
 (NFS4ERR_DELTA_INCOMPLETE), one new advisory-warning code
 (NFS4ERR_DELTA_LOG_FULL), and additions to two IANA registries
-established by {{Section 15.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}} and
+established by {{Section 16.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}} and
 {{Section 6 of I-D.haynes-nfsv4-flexfiles-v2-encoding-registry}}: the Checksum
 Algorithm Registry and the Erasure Encoding Type Registry, respectively.  All
 mechanisms defined here reuse the chunk state machine, chunk_guard4
@@ -338,7 +325,7 @@ XOR-linear encoding:
   a linear combination in GF(2) of source bytes -- equivalently, an
   encoding where changing one source byte by delta D and applying
   the same D to each parity projection at the projection-specific
-  offset preserves encode-correctness.  FFV2_ENCODING_REPLICATED (see {{Section 3 of I-D.haynes-nfsv4-flexfiles-v2-replicated}}; as
+  offset preserves encode-correctness.  FFV2_ENCODING_REPLICATED (see {{Section 19.3 of I-D.haynes-nfsv4-flexfiles-v2}}; as
   the degenerate identity-encoding case; every mirror is a
   byte-identical replica), FFV2_ENCODING_MOJETTE_SYSTEMATIC (defined in
   {{Section 3 of I-D.haynes-nfsv4-flexfiles-v2-mojette}}; the underlying discrete
@@ -387,7 +374,7 @@ chunk's governing layout:
   {{sec-terminology}}.
 - The layout's `ffv2m_checksum_algorithm` has the flag
   CHECKSUM_FLAGS_XOR_AFFINE set in the Checksum Algorithm
-  Registry defined in {{Section 15.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}}
+  Registry defined in {{Section 16.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}}
   ({{sec-iana-checksum-flag}}).
 
 Capability is thus a derived, static property of the (encoding,
@@ -630,7 +617,7 @@ both parts of that sequence:
   header fields.
 
 The checksum algorithm registry defined by
-{{Section 15.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}} MUST be extended with a
+{{Section 16.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}} MUST be extended with a
 boolean capability flag CHECKSUM_FLAGS_XOR_AFFINE
 ({{sec-iana-checksum-flag}}).  CHECKSUM_ALG_CRC32 and
 CHECKSUM_ALG_CRC32C set this flag; CHECKSUM_ALG_FLETCHER4 and the
@@ -1034,7 +1021,7 @@ waits for closure or explicitly rolls back.
 ## Transport Security
 
 The transport-security requirements and deployment model of
-{{Section 19.1 of I-D.haynes-nfsv4-flexfiles-v2}} apply to CHUNK_XOR_DELTA as
+{{Section 20.1 of I-D.haynes-nfsv4-flexfiles-v2}} apply to CHUNK_XOR_DELTA as
 they do to CHUNK_WRITE. This extension adds no separate mandatory
 transport-security profile.
 
@@ -1184,7 +1171,7 @@ Initial assignments:
 
 Add a new column named "XOR-Affine" (boolean) to the
 "Flexible File Version 2 Layout Type Checksum Algorithm Registry"
-defined in {{Section 15.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}}.  The column is
+defined in {{Section 16.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}}.  The column is
 called CHECKSUM_FLAGS_XOR_AFFINE in prose references.
 
 Set for algorithms that satisfy the XOR-affine identity defined
