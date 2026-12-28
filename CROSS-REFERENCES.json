@@ -37,8 +37,18 @@
     },
     {
       "document": "I-D.haynes-nfsv4-flexfiles-v2-chunks",
+      "anchor": "sec-CHUNK_FINALIZE",
+      "section": "11.4"
+    },
+    {
+      "document": "I-D.haynes-nfsv4-flexfiles-v2-chunks",
       "anchor": "sec-CHUNK_WRITE",
       "section": "11.11"
+    },
+    {
+      "document": "I-D.haynes-nfsv4-flexfiles-v2-chunks",
+      "anchor": "sec-checksum4",
+      "section": "10.7"
     },
     {
       "document": "I-D.haynes-nfsv4-flexfiles-v2-chunks",

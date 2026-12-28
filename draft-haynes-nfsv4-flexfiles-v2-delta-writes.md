@@ -612,9 +612,12 @@ both parts of that sequence:
 
 - The chunk_data portion changes by the applied delta (byte-range
   XOR at `cxde_bin_offset`).
-- The chunk_header portion changes because CHUNK_FINALIZE assigns a
-  new chunk generation identifier to the finalized chunk, updating
-  header fields.
+- The chunk_header portion identifies the delta epoch's resulting
+  generation. EPOCH_OPEN installs cxda_guard as its PENDING guard;
+  CHUNK_FINALIZE preserves that guard rather than assigning another.
+  The stored-generation checksum covers the canonical stored header
+  and payload under {{Section 10.7 of I-D.haynes-nfsv4-flexfiles-v2-chunks}}, with the checksum value bytes
+  treated as zero.
 
 The checksum algorithm registry defined by
 {{Section 16.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}} MUST be extended with a
@@ -655,19 +658,18 @@ checksums across differing covered lengths; the affine correction term
 is a function of length and combining across differing lengths
 silently yields the wrong value.
 
-At CHUNK_FINALIZE time the data server MUST include the newly computed
-envelope checksum in its response, in the same field
-{{I-D.haynes-nfsv4-flexfiles-v2-chunks}} uses for CHUNK_WRITE-driven
-finalization.  A client that participated in the epoch SHOULD verify
-this against its own predicted post-delta checksum computed from D_old
-and the delta sequence (using the same affine identity above); a
-client that performs this verification MUST treat a mismatch as chunk
-corruption (the same treatment applied to a CHUNK_READ checksum
-mismatch on COMMITTED data).  End-to-end verification is SHOULD rather
-than MUST because the data server's checksum is itself protected by
-the base checksum-registry semantics; the client-side check adds a
-second, independent detector for lost-or-corrupt-delta cases that the
-data server side alone cannot detect.
+CHUNK_FINALIZE persists the computed stored-generation checksum
+under {{Section 11.4 of I-D.haynes-nfsv4-flexfiles-v2-chunks}}. Its result carries per-chunk statuses,
+not a checksum field; this extension adds no field to that result.
+
+A participating client SHOULD verify a visible resulting generation
+through CHUNK_READ. The response checksum covers the transmitted
+response header and payload under {{Section 10.7 of I-D.haynes-nfsv4-flexfiles-v2-chunks}}, including the
+returned current cr_guard; it need not equal the stored-generation
+checksum. A client performing this verification MUST treat a
+checksum mismatch as chunk corruption. It can separately compare
+the returned payload with its expected post-delta bytes to detect
+lost or incorrect edits.
 
 # Delta Epochs and Per-Chunk State {#sec-epochs}
 
@@ -833,9 +835,11 @@ open delta epoch, the data server MUST:
   reject with NFS4ERR_DELTA_INCOMPLETE and DO NOT discard the log;
   the client MAY retry the missing deltas and re-attempt
   CHUNK_FINALIZE (see {{sec-gap-recovery}}).
-- Compute the new envelope checksum per {{sec-checksum}}
-- Assign the new chunk generation identifier
-- Transition the chunk to FINALIZED
+- Compute and persist the stored-generation checksum per
+  {{sec-checksum}} using the epoch's installed guard and resulting
+  generation metadata.
+- Preserve the generation guard installed by EPOCH_OPEN.
+- Transition the chunk to FINALIZED.
 - Retain the delta log through the private generation. Disposal after
   CHUNK_COMMIT or CHUNK_ROLLBACK follows the retention conditions in
   {{sec-epochs}}; completing one local operation does not waive the
