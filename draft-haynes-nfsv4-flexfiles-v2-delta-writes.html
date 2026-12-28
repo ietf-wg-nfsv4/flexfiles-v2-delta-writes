@@ -7,7 +7,8 @@
 <title>Delta-Write Extension for the Flexible File Version 2 Layout Type</title>
 <meta content="Thomas Haynes" name="author">
 <meta content="
-       The Flexible File Version 2 pNFS layout type defines a
+       The Flexible File Version 2 layout type for Parallel NFS (pNFS)
+defines a
 chunk-oriented data-server protocol in which every write is a
 full-chunk payload.
 For workloads that make small edits to files protected by an
@@ -21,7 +22,7 @@ applies the delta locally.  The extension is restricted to
 XOR-linear systematic encodings and XOR-affine checksums, using
 the existing chunk state machine with no new commit protocol. 
     " name="description">
-<meta content="xml2rfc 3.34.0" name="generator">
+<meta content="xml2rfc 3.35.0" name="generator">
 <meta content="pNFS" name="keyword">
 <meta content="flexfiles" name="keyword">
 <meta content="erasure coding" name="keyword">
@@ -30,19 +31,19 @@ the existing chunk state machine with no new commit protocol.
 <meta content="HPC" name="keyword">
 <meta content="draft-haynes-nfsv4-flexfiles-v2-delta-writes-latest" name="ietf.draft">
 <!-- Generator version information:
-  xml2rfc 3.34.0
-    Python 3.14.7
-    ConfigArgParse 1.7.5
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.2
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
-    lxml 6.1.1
+    lxml 6.2.1
     natsort 8.4.0
-    platformdirs 4.11.7
+    platformdirs 4.14.9
     pycountry 24.6.1
-    PyYAML 6.0.3
-    requests 2.33.1
-    wcwidth 0.8.3
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
 -->
 <link href="draft-haynes-nfsv4-flexfiles-v2-delta-writes.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1043,7 +1044,7 @@ svg {
   & :is([stroke="white"], [stroke^="#fff"]) {
     stroke: var(--background-color);
   }
-  & :is([fill="black"], [fill^="#000"], :not([fill])) {
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
     fill: var(--text-color);
   }
   & :is([fill="white"], [fill^="#fff"]) {
@@ -1058,11 +1059,11 @@ svg {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">FFv2 Delta Writes</td>
-<td class="right">September 2026</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Haynes</td>
-<td class="center">Expires 19 March 2027</td>
+<td class="center">Expires 1 July 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1075,12 +1076,12 @@ svg {
 <dd class="internet-draft">draft-haynes-nfsv4-flexfiles-v2-delta-writes-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-09-15" class="published">15 September 2026</time>
+<time datetime="2026-12-28" class="published">28 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-03-19">19 March 2027</time></dd>
+<dd class="expires"><time datetime="2027-07-01">1 July 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1093,7 +1094,8 @@ svg {
 <h1 id="title">Delta-Write Extension for the Flexible File Version 2 Layout Type</h1>
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
-<p id="section-abstract-1">The Flexible File Version 2 pNFS layout type defines a
+<p id="section-abstract-1">The Flexible File Version 2 layout type for Parallel NFS (pNFS)
+defines a
 chunk-oriented data-server protocol in which every write is a
 full-chunk payload.
 For workloads that make small edits to files protected by an
@@ -1142,7 +1144,7 @@ the existing chunk state machine with no new commit protocol.<a href="#section-a
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 19 March 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 1 July 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1353,34 +1355,33 @@ the existing chunk state machine with no new commit protocol.<a href="#section-a
       <h2 id="name-introduction">
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
-<p id="section-1-1">The base Flexible File Version 2 specification
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span> defines the CHUNK_WRITE operation
-as the sole client-issued data-write operation against a data server.
+<p id="section-1-1">Parallel NFS (pNFS) separates metadata management from data access.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">The chunk protocol in <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-chunks-00#section-11.11" class="relref">Section 11.11</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span> defines CHUNK_WRITE for
+full-chunk client writes to a data server.
 Each CHUNK_WRITE carries a full chunk payload -- either a block
 (for mirrored layouts) or a shard (for erasure-coded layouts) --
 which the data server places in the PENDING state and later transitions
 to FINALIZED and COMMITTED through the operations of the chunk state
-machine defined in <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">For workloads with the following combination of properties, this
-model has an unavoidable wire-amplification cost:<a href="#section-1-2" class="pilcrow">¶</a></p>
+machine defined in <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span>.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">For workloads with the following combination of properties, this
+model has an unavoidable wire-amplification cost:<a href="#section-1-3" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-1-3.1">
-          <p id="section-1-3.1.1">Small edits (bytes to kilobytes) inside larger chunks (typically
-tens of kilobytes to megabytes)<a href="#section-1-3.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-1-4.1">
+          <p id="section-1-4.1.1">Small edits (bytes to kilobytes) inside larger chunks (typically
+tens of kilobytes to megabytes)<a href="#section-1-4.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-1-3.2">
-          <p id="section-1-3.2.1">Erasure-coded layouts where the parity value depends on the
-edited data-shard byte<a href="#section-1-3.2.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-1-4.2">
+          <p id="section-1-4.2.1">Erasure-coded layouts where the parity value depends on the
+edited data-shard byte<a href="#section-1-4.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-1-3.3">
-          <p id="section-1-3.3.1">Multiple concurrent writers making disjoint edits to the same file,
+        <li class="normal" id="section-1-4.3">
+          <p id="section-1-4.3.1">Multiple concurrent writers making disjoint edits to the same file,
 such that per-writer fetch-modify-writeback of full stripes creates
-a bandwidth bottleneck disproportionate to the logical bytes edited<a href="#section-1-3.3.1" class="pilcrow">¶</a></p>
+a bandwidth bottleneck disproportionate to the logical bytes edited<a href="#section-1-4.3.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-1-4">The paradigmatic example is the "Multiple writers, disjoint regions
-(rare)" workload class named in the Use Cases section of
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>: high-performance
+<p id="section-1-5">The paradigmatic example is the "Multiple writers, disjoint regions
+(rare)" workload class named in the <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-requirements-00#section-5" class="relref">Section 5</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-requirements" class="cite xref">REQUIREMENTS</a>]</span>: high-performance
 computing (HPC) checkpoint workloads in which thousands of ranks
 write disjoint regions of the same file in lockstep.  For a 16-byte
 edit inside a 256 KiB stripe, the base CHUNK_WRITE path costs
@@ -1388,63 +1389,63 @@ approximately 256 KiB of stripe fetch plus 384 KiB of
 new-stripe-plus-parity transmit per writer per checkpoint interval
 -- an amplification of roughly 4x10^4 over the logical edited bytes
 for that configuration.  Figures throughout this document are
-illustrative of the workloads described, not performance guarantees.<a href="#section-1-4" class="pilcrow">¶</a></p>
-<p id="section-1-5">When the erasure encoding is XOR-based, this amplification is
-avoidable.  If the client can compute the delta<a href="#section-1-5" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="section-1-6">
+illustrative of the workloads described, not performance guarantees.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">When the erasure encoding is XOR-based, this amplification is
+avoidable.  If the client can compute the delta<a href="#section-1-6" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-1-7">
 <pre>
 D = D_old XOR D_new
-</pre><a href="#section-1-6" class="pilcrow">¶</a>
+</pre><a href="#section-1-7" class="pilcrow">¶</a>
 </div>
-<p id="section-1-7">between the pre-edit and post-edit values of the affected bytes,
+<p id="section-1-8">between the pre-edit and post-edit values of the affected bytes,
 and the parity encoding is expressible as an XOR combination of
 source bytes, then updating any parity projection reduces to XORing
 the delta into a specific offset of the stored projection.  For a
 16-byte edit on a k=4 m=2 layout, this reduces the wire cost from
 approximately 256 KiB to roughly 96 bytes across the six projection
-data servers.<a href="#section-1-7" class="pilcrow">¶</a></p>
-<p id="section-1-8">This document defines CHUNK_XOR_DELTA, an optional operation that
+data servers.<a href="#section-1-8" class="pilcrow">¶</a></p>
+<p id="section-1-9">This document defines CHUNK_XOR_DELTA, an optional operation that
 transmits per-projection deltas.  Applicability is bounded by two
 independent capability flags, both derived from static properties of
-the encoding-plus-checksum pair the layout already carries:<a href="#section-1-8" class="pilcrow">¶</a></p>
+the encoding-plus-checksum pair the layout already carries:<a href="#section-1-9" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-1-9.1">
-          <p id="section-1-9.1.1">The erasure encoding is XOR-linear in its parity computation AND
+<li class="normal" id="section-1-10.1">
+          <p id="section-1-10.1.1">The erasure encoding is XOR-linear in its parity computation AND
 systematic (D_old for any byte range is directly readable from a
 single projection).  Registry flag EC_ENC_FLAGS_XOR_DELTA_CAPABLE,
-this document.  FFV2_ENCODING_MIRRORED (identity encoding,
+this document.  FFV2_ENCODING_REPLICATED (identity encoding,
 degenerate case), FFV2_ENCODING_MOJETTE_SYSTEMATIC, and
 FFV2_ENCODING_XOR_PARITY qualify.
 FFV2_ENCODING_MOJETTE_NON_SYSTEMATIC is XOR-linear but not
-systematic; see <a href="#sec-scope" class="auto internal xref">Section 3</a> for why it is excluded.<a href="#section-1-9.1.1" class="pilcrow">¶</a></p>
+systematic; see <a href="#sec-scope" class="auto internal xref">Section 3</a> for why it is excluded.<a href="#section-1-10.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-1-9.2">
-          <p id="section-1-9.2.1">The chunk envelope's checksum algorithm is XOR-affine (registry
+        <li class="normal" id="section-1-10.2">
+          <p id="section-1-10.2.1">The chunk envelope's checksum algorithm is XOR-affine (registry
 flag CHECKSUM_FLAGS_XOR_AFFINE, this document); the CRC family
-qualifies, cryptographic hashes and modular-sum checksums do not.<a href="#section-1-9.2.1" class="pilcrow">¶</a></p>
+qualifies, cryptographic hashes and modular-sum checksums do not.<a href="#section-1-10.2.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-1-10">The client determines capability for a given layout by looking up
+<p id="section-1-11">The client determines capability for a given layout by looking up
 the layout's declared encoding in the Erasure Encoding Type
 Registry and its <code>ffv2m_checksum_algorithm</code> in the Checksum
-Algorithm Registry, both established in the IANA Considerations of
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>.  When both
+Algorithm Registry, established by <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-encoding-registry-00#section-6" class="relref">Section 6</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-encoding-registry" class="cite xref">ENCODINGS</a>]</span> and
+<span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-chunks-00#section-16.4" class="relref">Section 16.4</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span>, respectively.  When both
 registry flags are set the client <span class="bcp14">MAY</span> issue CHUNK_XOR_DELTA against
 that layout; when either is clear it <span class="bcp14">MUST NOT</span>.  No new field is
 added to <code>ffv2_mirror4</code>; capability is fully derivable from fields
-already present.<a href="#section-1-10" class="pilcrow">¶</a></p>
-<p id="section-1-11">A flag the client cannot read is clear.  This covers a registry copy
+already present.<a href="#section-1-11" class="pilcrow">¶</a></p>
+<p id="section-1-12">A flag the client cannot read is clear.  This covers a registry copy
 predating the columns this document adds
 (<a href="#sec-iana-encoding-flag" class="auto internal xref">Section 13.1</a>, <a href="#sec-iana-checksum-flag" class="auto internal xref">Section 13.2</a>), an encoding
 or checksum value the client does not recognize, and a registry the
 client cannot consult at all.  Capability <span class="bcp14">MUST NOT</span> be inferred from
 the encoding's name, from the layout alone, or from the fact that a
 server advertises an encoding this document discusses; a client that
-cannot read both flags uses CHUNK_WRITE.  The two registries are
-established by <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span> and extended here, so
+cannot read both flags uses CHUNK_WRITE.  The encoding and checksum registries are established by
+<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-encoding-registry" class="cite xref">ENCODINGS</a>]</span> and <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span>, respectively, and extended here, so
 a client <span class="bcp14">MAY</span> hold a registry snapshot older than this document -- the
 fail-closed rule above is what makes that safe, and no synchronized
-release of the two documents is required for correctness.<a href="#section-1-11" class="pilcrow">¶</a></p>
+release of the registry and extension documents is required for correctness.<a href="#section-1-12" class="pilcrow">¶</a></p>
 <div id="requirements-language">
 <section id="section-1.1">
         <h3 id="name-requirements-language">
@@ -1465,11 +1466,22 @@ appear in all capitals, as shown here.<a href="#section-1.1-1" class="pilcrow">�
 one new operation (CHUNK_XOR_DELTA), one new error code
 (NFS4ERR_DELTA_INCOMPLETE), one new advisory-warning code
 (NFS4ERR_DELTA_LOG_FULL), and additions to two IANA registries
-established by <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>: the Checksum
-Algorithm Registry and the Erasure Encoding Type Registry.  All
+established by <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-chunks-00#section-16.4" class="relref">Section 16.4</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span> and
+<span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-encoding-registry-00#section-6" class="relref">Section 6</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-encoding-registry" class="cite xref">ENCODINGS</a>]</span>: the Checksum
+Algorithm Registry and the Erasure Encoding Type Registry, respectively.  All
 mechanisms defined here reuse the chunk state machine, chunk_guard4
-CAS primitive, repair protocol, and layout-revocation paths defined in
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>.<a href="#section-1.2-1" class="pilcrow">¶</a></p>
+CAS primitive and repair protocol in <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span>, and the
+layout-revocation paths in <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">BASE</a>]</span>.<a href="#section-1.2-1" class="pilcrow">¶</a></p>
+<p id="section-1.2-2">CHUNK_XOR_DELTA requires an NFSv4.2 data server supporting the
+required CHUNK operations and this optional extension. Encoding
+capability and coupling are independent. Loose coupling uses the
+anonymous data stateid and synthetic credentials; tight coupling
+uses its selected authorization protocol. This operation follows
+the same access checks as CHUNK_WRITE under that model.<a href="#section-1.2-2" class="pilcrow">¶</a></p>
+<p id="section-1.2-3">An anonymous stateid identifies neither a writer nor a delta epoch.
+The owner and guard identify an epoch; the base chunk protocol's
+originating-context, fencing, drain, and custody rules govern who
+can access or settle it (<a href="#sec-revocation" class="auto internal xref">Section 10</a>).<a href="#section-1.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1479,12 +1491,12 @@ CAS primitive, repair protocol, and layout-revocation paths defined in
       <h2 id="name-terminology">
 <a href="#section-2" class="section-number selfRef">2. </a><a href="#name-terminology" class="section-name selfRef">Terminology</a>
       </h2>
-<p id="section-2-1">The terms block, shard, chunk, chunk state machine, chunk
-generation, chunk owner, and projection are defined in
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>, hereafter "the base
-specification".  This document uses them without redefinition, and
-cites the base specification again only when pointing at a specific
-rule or section within it.<a href="#section-2-1" class="pilcrow">¶</a></p>
+<p id="section-2-1">Layout and data-server terminology is defined in <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-10#section-3" class="relref">Section 3</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">BASE</a>]</span>.
+Chunk state, generation, owner, and lifecycle terminology is defined
+in <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span>. The encoding specifications define shards and
+projections. In encoding geometry, k is the number of data shards
+and m is the number of parity shards. In this document, "the base chunk protocol" refers to
+<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span>; layout and control requirements are cited separately.<a href="#section-2-1" class="pilcrow">¶</a></p>
 <p id="section-2-2">Additional terms defined by this document:<a href="#section-2-2" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-2-3">
         <dt id="section-2-3.1">delta:</dt>
@@ -1518,17 +1530,16 @@ applying an entry a second time undoes it.<a href="#section-2-3.6.1" class="pilc
 a linear combination in GF(2) of source bytes -- equivalently, an
 encoding where changing one source byte by delta D and applying
 the same D to each parity projection at the projection-specific
-offset preserves encode-correctness.  FFV2_ENCODING_MIRRORED (as
+offset preserves encode-correctness.  FFV2_ENCODING_REPLICATED (see <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-10#section-19.3" class="relref">Section 19.3</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">BASE</a>]</span>; as
 the degenerate identity-encoding case; every mirror is a
 byte-identical replica), FFV2_ENCODING_MOJETTE_SYSTEMATIC (defined in
-the Mojette Transform Encoding section of
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>; the underlying discrete
+<span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-mojette-00#section-3" class="relref">Section 3</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-mojette" class="cite xref">MOJETTE</a>]</span>; the underlying discrete
 Radon transform is due to <span>[<a href="#MOJETTE-1995" class="cite xref">MOJETTE-1995</a>]</span>), and
-FFV2_ENCODING_XOR_PARITY are all XOR-linear AND systematic
+FFV2_ENCODING_XOR_PARITY (<span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-xor-parity-00#section-3" class="relref">Section 3</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-xor-parity" class="cite xref">XOR</a>]</span>) are all XOR-linear AND systematic
 (D_old readable from a single projection).
 FFV2_ENCODING_MOJETTE_NON_SYSTEMATIC is XOR-linear but not
 systematic: recovering D_old requires reading k projections and
-inverting the transform.  FFV2_ENCODING_RS_VANDERMONDE is not
+inverting the transform.  FFV2_ENCODING_RS_VANDERMONDE (<span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-rs-vandermonde-00#section-3" class="relref">Section 3</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-rs-vandermonde" class="cite xref">RS</a>]</span>) is not
 XOR-linear at all (it is linear over GF(2^8), which requires
 per-coefficient multiplication that XOR alone does not express).
 Only the XOR-linear AND systematic subset qualifies for
@@ -1569,9 +1580,9 @@ the following hold, as determined by registry lookup against the
 chunk's governing layout:<a href="#section-3-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3-2.1">
-          <p id="section-3-2.1.1">The layout's declared encoding (see the base specification's
-<code>ffv2_coding_type4</code> and the Erasure Encoding Type Registry in
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>) has the flag
+          <p id="section-3-2.1.1">The layout's declared encoding (see the layout's
+<code>ffv2_encoding_type4</code> in <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-10#section-6.1" class="relref">Section 6.1</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">BASE</a>]</span> and the
+Erasure Encoding Type Registry in <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-encoding-registry-00#section-6" class="relref">Section 6</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-encoding-registry" class="cite xref">ENCODINGS</a>]</span>) has the flag
 EC_ENC_FLAGS_XOR_DELTA_CAPABLE set (<a href="#sec-iana-encoding-flag" class="auto internal xref">Section 13.1</a>);
 i.e., the encoding is XOR-linear as defined in
 <a href="#sec-terminology" class="auto internal xref">Section 2</a>.<a href="#section-3-2.1.1" class="pilcrow">¶</a></p>
@@ -1579,7 +1590,7 @@ i.e., the encoding is XOR-linear as defined in
         <li class="normal" id="section-3-2.2">
           <p id="section-3-2.2.1">The layout's <code>ffv2m_checksum_algorithm</code> has the flag
 CHECKSUM_FLAGS_XOR_AFFINE set in the Checksum Algorithm
-Registry defined in <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>
+Registry defined in <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-chunks-00#section-16.4" class="relref">Section 16.4</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span>
 (<a href="#sec-iana-checksum-flag" class="auto internal xref">Section 13.2</a>).<a href="#section-3-2.2.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
@@ -1597,11 +1608,10 @@ in the document defining the encoding, the mapping from
 <code>(chunk_offset, byte_offset_within_chunk)</code> to the projection-local
 offset at which a delta is XORed.  For
 FFV2_ENCODING_MOJETTE_SYSTEMATIC this mapping is defined in the
-Mojette Transform Encoding section of
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>.  For
+<span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-mojette-00#section-3" class="relref">Section 3</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-mojette" class="cite xref">MOJETTE</a>]</span>.  For
 FFV2_ENCODING_XOR_PARITY the mapping is trivial: for the parity
 projection the delta is XORed at the same offset as it appears in
-the source chunk.  For FFV2_ENCODING_MIRRORED the mapping is also
+the source chunk.  For FFV2_ENCODING_REPLICATED the mapping is also
 trivial: on each mirror the delta is XORed at the same offset as in
 the source chunk.  FFV2_ENCODING_MOJETTE_NON_SYSTEMATIC is
 XOR-linear but does not register the flag, because computing D_old
@@ -1626,7 +1636,7 @@ extension is out of scope here.<a href="#section-3-5" class="pilcrow">¶</a></p>
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-operation-number-and-dispat" class="section-name selfRef">OPERATION NUMBER AND DISPATCH</a>
         </h3>
 <p id="section-4.1-1">Following the pattern in
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span> for CHUNK operations, this
+<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span> for CHUNK operations, this
 document allocates operation number 100 and adds
 corresponding arms to the argument and result unions.  All XDR
 definitions in this document use the language of <span>[<a href="#RFC4506" class="cite xref">RFC4506</a>]</span>.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
@@ -1769,21 +1779,35 @@ definitions in this document use the language of <span>[<a href="#RFC4506" class
         </h3>
 <p id="section-4.4-1">The CHUNK_XOR_DELTA operation applies one or more XOR deltas to a
 single stored chunk on a data server.  It is issued by a client that
-holds an active layout for the file, an active stateid, and a valid
-chunk_owner4 for the chunk.  The data server <span class="bcp14">MUST</span> reject the operation
+holds an active layout for the file, the selected data authorization,
+and a valid chunk_owner4 for the chunk. cxda_stateid carries the
+layout entry's data stateid, which <span class="bcp14">MUST</span> be anonymous under loose
+coupling. The data server <span class="bcp14">MUST</span> apply the CHUNK_WRITE admission and
+private-ownership checks before modifying epoch state, including
+trusted-registration recovery errors only for trusted contexts.
+An invalid trusted or backend stateid <span class="bcp14">MUST NOT</span> cause fallback to
+loose admission.  The data server <span class="bcp14">MUST</span> reject the operation
 with NFS4ERR_NOTSUPP if the governing layout's encoding-plus-checksum
 combination is not XOR-delta-capable (see <a href="#sec-scope" class="auto internal xref">Section 3</a>).<a href="#section-4.4-1" class="pilcrow">¶</a></p>
-<p id="section-4.4-2">The operation targets the chunk identified by <code>cxda_chunk_offset</code>.
-<code>cxda_flags</code> indicates the role of the operation within a delta epoch:<a href="#section-4.4-2" class="pilcrow">¶</a></p>
+<p id="section-4.4-2">An epoch is identified by the data file, chunk index, opening
+cxda_guard, and complete cxda_owner. The client <span class="bcp14">MUST</span> use its
+layout-assigned writer identifier in cxda_owner.co_client_id and
+cxda_guard.cg_client_id; the data server <span class="bcp14">MUST</span> reject a mismatch
+between those fields with NFS4ERR_INVAL. These names do not
+authenticate the caller. The data server <span class="bcp14">MUST</span> retain the originating
+authorization context with the epoch and enforce the base private
+visibility and lifecycle rules, including for anonymous stateids.<a href="#section-4.4-2" class="pilcrow">¶</a></p>
+<p id="section-4.4-3">The operation targets the chunk identified by <code>cxda_chunk_offset</code>.
+<code>cxda_flags</code> indicates the role of the operation within a delta epoch:<a href="#section-4.4-3" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-4.4-3.1">
-            <p id="section-4.4-3.1.1">CHUNK_XOR_DELTA_FLAGS_EPOCH_OPEN opens a new delta epoch.
+<li class="normal" id="section-4.4-4.1">
+            <p id="section-4.4-4.1.1">CHUNK_XOR_DELTA_FLAGS_EPOCH_OPEN opens a new delta epoch.
 <code>cxda_guard</code> carries a fresh, client-chosen guard value that
 will become the epoch's identifier if the open succeeds;
 <code>cxda_predecessor_guard</code> carries the guard value the client
 believes is currently COMMITTED on this chunk (the value under
-which D_old was read).  The data server <span class="bcp14">MUST</span>:<a href="#section-4.4-3.1.1" class="pilcrow">¶</a></p>
-<p id="section-4.4-3.1.2">
+which D_old was read).  The data server <span class="bcp14">MUST</span>:<a href="#section-4.4-4.1.1" class="pilcrow">¶</a></p>
+<p id="section-4.4-4.1.2">
 (1) Reject with NFS4ERR_CHUNK_GUARDED if any other delta epoch
       (owned by any client) is currently open on this chunk.
   (2) Reject with NFS4ERR_CHUNK_GUARDED if the chunk's current
@@ -1792,17 +1816,20 @@ which D_old was read).  The data server <span class="bcp14">MUST</span>:<a href=
       silently corrupt the parity.
   (3) On success, atomically install <code>cxda_guard</code> as the new
       PENDING guard and allocate a fresh delta log for the chunk
-      keyed by (cxda_guard, cxda_owner).<a href="#section-4.4-3.1.2" class="pilcrow">¶</a></p>
-<p id="section-4.4-3.1.3">
+      keyed by (cxda_guard, cxda_owner). The data server <span class="bcp14">MUST</span> also
+      establish the full owner-to-chunk-index association required
+      by the base lifecycle operations. An invalidated owner triple
+      <span class="bcp14">MUST NOT</span> be recreated by a delayed EPOCH_OPEN.<a href="#section-4.4-4.1.2" class="pilcrow">¶</a></p>
+<p id="section-4.4-4.1.3">
 Retransmit handling: if the data server receives an EPOCH_OPEN whose
 (cxda_guard, cxda_owner) exactly matches an already-open epoch it
 owns, the data server <span class="bcp14">MUST</span> treat this as a retransmit of the original
 request and return the original success response, not
 NFS4ERR_CHUNK_GUARDED.  This preserves idempotent replay under
-RPC retransmission (see <a href="#sec-concurrency" class="auto internal xref">Section 7</a>).<a href="#section-4.4-3.1.3" class="pilcrow">¶</a></p>
+RPC retransmission (see <a href="#sec-concurrency" class="auto internal xref">Section 7</a>).<a href="#section-4.4-4.1.3" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-4.4-3.2">
-            <p id="section-4.4-3.2.1">CHUNK_XOR_DELTA_FLAGS_EPOCH_CONTINUE indicates the operation is part
+          <li class="normal" id="section-4.4-4.2">
+            <p id="section-4.4-4.2.1">CHUNK_XOR_DELTA_FLAGS_EPOCH_CONTINUE indicates the operation is part
 of an already-open epoch.  The data server <span class="bcp14">MUST</span> verify that the
 epoch identified by (cxda_guard, cxda_owner) is open and that
 <code>cxda_owner</code> matches the owner of the open epoch; mismatch is
@@ -1816,15 +1843,15 @@ with NFS4ERR_INVAL.  Bit value 0x00000004 in cxda_flags is reserved
 instead signalled by a subsequent CHUNK_FINALIZE, see
 <a href="#sec-state-machine" class="auto internal xref">Section 8</a>).  Any other bit set in cxda_flags <span class="bcp14">MUST</span> be
 rejected with NFS4ERR_INVAL to allow forward-compatible flag
-additions.<a href="#section-4.4-3.2.1" class="pilcrow">¶</a></p>
+additions.<a href="#section-4.4-4.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-4.4-4"><code>cxda_deltas</code> is a bounded array of delta entries; the wire XDR bounds
+<p id="section-4.4-5"><code>cxda_deltas</code> is a bounded array of delta entries; the wire XDR bounds
 the array at 8 entries per operation, and the sum of <code>cxde_delta</code>
 lengths across all entries in a single operation <span class="bcp14">MUST NOT</span> exceed 65536
 bytes.  A data server <span class="bcp14">SHOULD</span> reject an operation exceeding either
-limit with NFS4ERR_INVAL rather than accepting a truncated set.<a href="#section-4.4-4" class="pilcrow">¶</a></p>
-<p id="section-4.4-5">Each entry carries a monotonic sequence number <code>cxde_seq</code>
+limit with NFS4ERR_INVAL rather than accepting a truncated set.<a href="#section-4.4-5" class="pilcrow">¶</a></p>
+<p id="section-4.4-6">Each entry carries a monotonic sequence number <code>cxde_seq</code>
 (client-chosen, <span class="bcp14">MUST</span> strictly increase across all CHUNK_XOR_DELTA
 operations
 within an epoch), a byte offset <code>cxde_bin_offset</code> within the chunk,
@@ -1833,13 +1860,13 @@ XORing <code>cxde_delta</code> into stored-chunk bytes <code>[cxde_bin_offset,
 cxde_bin_offset + len(cxde_delta))</code>.  Delta entries within a single
 operation <span class="bcp14">MAY</span> be applied by the data server in any order, since XOR is
 commutative and associative; the sequence number is recorded per entry
-for later completeness checking at CHUNK_FINALIZE time.<a href="#section-4.4-5" class="pilcrow">¶</a></p>
-<p id="section-4.4-6">The data server <span class="bcp14">MUST</span> reject with NFS4ERR_INVAL any entry whose byte
+for later completeness checking at CHUNK_FINALIZE time.<a href="#section-4.4-6" class="pilcrow">¶</a></p>
+<p id="section-4.4-7">The data server <span class="bcp14">MUST</span> reject with NFS4ERR_INVAL any entry whose byte
 range extends beyond the chunk's declared size, or whose
 <code>cxde_bin_offset</code> overlaps another entry's byte range within the same
 operation (to preserve deterministic replay across implementations).
 Cross- operation range overlap within an epoch is permitted -- the
-second delta effectively updates the running XOR state.<a href="#section-4.4-6" class="pilcrow">¶</a></p>
+second delta effectively updates the running XOR state.<a href="#section-4.4-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="return-values">
@@ -1880,7 +1907,7 @@ partial application is visible via CHUNK_READ; see
       </h2>
 <p id="section-5-1">Each chunk carries an envelope that includes a checksum computed
 over the chunk header followed by the chunk data, as defined in
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>.  A delta write modifies
+<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span>.  A delta write modifies
 both parts of that sequence:<a href="#section-5-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5-2.1">
@@ -1888,13 +1915,16 @@ both parts of that sequence:<a href="#section-5-1" class="pilcrow">¶</a></p>
 XOR at <code>cxde_bin_offset</code>).<a href="#section-5-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-5-2.2">
-          <p id="section-5-2.2.1">The chunk_header portion changes because CHUNK_FINALIZE assigns a
-new chunk generation identifier to the finalized chunk, updating
-header fields.<a href="#section-5-2.2.1" class="pilcrow">¶</a></p>
+          <p id="section-5-2.2.1">The chunk_header portion identifies the delta epoch's resulting
+generation. EPOCH_OPEN installs cxda_guard as its PENDING guard;
+CHUNK_FINALIZE preserves that guard rather than assigning another.
+The stored-generation checksum covers the canonical stored header
+and payload under <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-chunks-00#section-10.7" class="relref">Section 10.7</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span>, with the checksum value bytes
+treated as zero.<a href="#section-5-2.2.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="section-5-3">The checksum algorithm registry defined by
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span> <span class="bcp14">MUST</span> be extended with a
+<span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-chunks-00#section-16.4" class="relref">Section 16.4</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span> <span class="bcp14">MUST</span> be extended with a
 boolean capability flag CHECKSUM_FLAGS_XOR_AFFINE
 (<a href="#sec-iana-checksum-flag" class="auto internal xref">Section 13.2</a>).  CHECKSUM_ALG_CRC32 and
 CHECKSUM_ALG_CRC32C set this flag; CHECKSUM_ALG_FLETCHER4 and the
@@ -1933,19 +1963,17 @@ sole computing authority.  Implementations <span class="bcp14">MUST NOT</span> c
 checksums across differing covered lengths; the affine correction term
 is a function of length and combining across differing lengths
 silently yields the wrong value.<a href="#section-5-9" class="pilcrow">¶</a></p>
-<p id="section-5-10">At CHUNK_FINALIZE time the data server <span class="bcp14">MUST</span> include the newly computed
-envelope checksum in its response, in the same field
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span> uses for CHUNK_WRITE-driven
-finalization.  A client that participated in the epoch <span class="bcp14">SHOULD</span> verify
-this against its own predicted post-delta checksum computed from D_old
-and the delta sequence (using the same affine identity above); a
-client that performs this verification <span class="bcp14">MUST</span> treat a mismatch as chunk
-corruption (the same treatment applied to a CHUNK_READ checksum
-mismatch on COMMITTED data).  End-to-end verification is <span class="bcp14">SHOULD</span> rather
-than <span class="bcp14">MUST</span> because the data server's checksum is itself protected by
-the base checksum-registry semantics; the client-side check adds a
-second, independent detector for lost-or-corrupt-delta cases that the
-data server side alone cannot detect.<a href="#section-5-10" class="pilcrow">¶</a></p>
+<p id="section-5-10">CHUNK_FINALIZE persists the computed stored-generation checksum
+under <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-chunks-00#section-11.4" class="relref">Section 11.4</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span>. Its result carries per-chunk statuses,
+not a checksum field; this extension adds no field to that result.<a href="#section-5-10" class="pilcrow">¶</a></p>
+<p id="section-5-11">A participating client <span class="bcp14">SHOULD</span> verify a visible resulting generation
+through CHUNK_READ. The response checksum covers the transmitted
+response header and payload under <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-chunks-00#section-10.7" class="relref">Section 10.7</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span>, including the
+returned current cr_guard; it need not equal the stored-generation
+checksum. A client performing this verification <span class="bcp14">MUST</span> treat a
+checksum mismatch as chunk corruption. It can separately compare
+the returned payload with its expected post-delta bytes to detect
+lost or incorrect edits.<a href="#section-5-11" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-epochs">
@@ -2024,14 +2052,18 @@ CHUNK_WRITE for the remaining edits in this checkpoint interval<a href="#section
         <h3 id="name-log-retention-and-garbage-c">
 <a href="#section-6.3" class="section-number selfRef">6.3. </a><a href="#name-log-retention-and-garbage-c" class="section-name selfRef">Log Retention and Garbage Collection</a>
         </h3>
-<p id="section-6.3-1">The delta log for an epoch is retained by the data server until the
-epoch is either committed (CHUNK_FINALIZE followed by CHUNK_COMMIT) or
-aborted (CHUNK_ROLLBACK).  On commit, the log is discarded once the
-data server has transitioned the chunk to COMMITTED with the new
-generation; on abort, the log is discarded immediately after the data
-server has XORed every log entry back into the chunk (undo).<a href="#section-6.3-1" class="pilcrow">¶</a></p>
+<p id="section-6.3-1">The data server <span class="bcp14">MUST</span> retain an epoch's delta log while the generation
+is private and unsettled. After authorized CHUNK_ROLLBACK completes,
+it <span class="bcp14">MAY</span> discard the log once the restored bytes and invalidated owner
+history satisfy the base retention and replay rules. After local
+CHUNK_COMMIT, it <span class="bcp14">MAY</span> discard the log only if the new COMMITTED bytes
+are materialized and the retained predecessors and owner associations
+required by the base protocol suffice for subsequent coordinated
+repair or rollback without that log. Otherwise it <span class="bcp14">MUST</span> retain the
+needed log. A local COMMIT does not prove that every projection has
+committed. No separate global-completion signal is introduced.<a href="#section-6.3-1" class="pilcrow">¶</a></p>
 <p id="section-6.3-2">The chunk-generation retention rule defined in
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span> -- that a data server retains the
+<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span> -- that a data server retains the
 last COMMITTED generation of each chunk until superseded by a newer
 COMMIT -- applies unchanged.  The delta log is auxiliary state that
 lives alongside the PENDING/FINALIZED generation being built up, not
@@ -2068,8 +2100,7 @@ chunk are NOT supported in this specification; the second client
 receives NFS4ERR_CHUNK_GUARDED on its EPOCH_OPEN and <span class="bcp14">MUST</span> fall back to
 CHUNK_WRITE.  Future extensions <span class="bcp14">MAY</span> relax this constraint by
 introducing per-bin versioning; that machinery is not required for the
-HPC checkpoint workload, whose block-alignment discipline (see the Use
-Cases section of <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>) already gives
+HPC checkpoint workload, whose block-alignment discipline (see the <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-requirements-00#section-5" class="relref">Section 5</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-requirements" class="cite xref">REQUIREMENTS</a>]</span>) already gives
 stable per-chunk ownership within a checkpoint interval.<a href="#section-7-3" class="pilcrow">¶</a></p>
 <div id="sec-split-open">
 <section id="section-7.1">
@@ -2087,10 +2118,12 @@ subsequent writes to that chunk but also repair (see <a href="#sec-repair" class
 from ANY projection's EPOCH_OPEN, a client <span class="bcp14">MUST</span> issue CHUNK_ROLLBACK
 against every projection where its own EPOCH_OPEN had succeeded,
 before falling back to CHUNK_WRITE.  A client <span class="bcp14">MUST NOT</span> abandon
-partially-open epochs.  The rollback is CAS-guarded by the
-client's own <code>cxda_guard</code> value, so it cannot disturb the winner's
-epoch state on projections the winner controls.  A client that
-crashes mid-recovery relies on lease-expiry rollback per
+partially-open epochs. CHUNK_ROLLBACK names the exact cxda_owner
+through its cra_chunks array, using the retained owner-to-index
+association. It does not carry cxda_guard. The base ownership and
+invalidated-triple rules prevent this rollback from targeting a
+different writer's generation. A client that crashes mid-recovery
+requires metadata-server-coordinated fencing and settlement under
 <a href="#sec-repair" class="auto internal xref">Section 9</a>.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2117,8 +2150,7 @@ retransmit, not rejected with NFS4ERR_CHUNK_GUARDED.<a href="#section-7.2-1" cla
       <h2 id="name-interaction-with-the-chunk-">
 <a href="#section-8" class="section-number selfRef">8. </a><a href="#name-interaction-with-the-chunk-" class="section-name selfRef">Interaction with the Chunk State Machine</a>
       </h2>
-<p id="section-8-1">The Chunk State Machine section of
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span> defines the chunk state
+<p id="section-8-1"><span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-chunks-00#section-6.6" class="relref">Section 6.6</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span> defines the chunk state
 machine with three main states -- PENDING, FINALIZED, COMMITTED --
 and the operations that transition between them.  This document adds
 no new states and no new transitions.  It defines CHUNK_XOR_DELTA as
@@ -2129,18 +2161,20 @@ CHUNK_WRITE_REPAIR.<a href="#section-8-1" class="pilcrow">¶</a></p>
         <h3 id="name-visibility-rules">
 <a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-visibility-rules" class="section-name selfRef">Visibility Rules</a>
         </h3>
-<p id="section-8.1-1">The rule from <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span> that
-CHUNK_READ serves the most recent COMMITTED generation applies
-without modification.  In particular:<a href="#section-8.1-1" class="pilcrow">¶</a></p>
+<p id="section-8.1-1">The rule from <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span> that
+ordinary readers observe the most recent COMMITTED generation
+applies without modification. Originating-writer and authorized
+repair-custody visibility retain the base chunk protocol's rules.  In particular:<a href="#section-8.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-8.1-2.1">
-            <p id="section-8.1-2.1.1">Deltas applied during an open epoch are NOT visible to CHUNK_READ
-until the epoch has been closed by CHUNK_FINALIZE + CHUNK_COMMIT.<a href="#section-8.1-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-8.1-2.1.1">Deltas in an unsettled epoch <span class="bcp14">MUST NOT</span> become globally visible.
+Ordinary readers observe them only after CHUNK_FINALIZE and
+CHUNK_COMMIT establish the committed generation.<a href="#section-8.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-8.1-2.2">
             <p id="section-8.1-2.2.1">During an open epoch the data server retains the prior COMMITTED chunk
 contents (already required by
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span> for concurrent-reader
+<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span> for concurrent-reader
 consistency).  CHUNK_READ served from that state is unchanged by
 any number of applied deltas.<a href="#section-8.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
@@ -2163,18 +2197,21 @@ the client <span class="bcp14">MAY</span> retry the missing deltas and re-attemp
 CHUNK_FINALIZE (see <a href="#sec-gap-recovery" class="auto internal xref">Section 8.2.1</a>).<a href="#section-8.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-8.2-2.2">
-            <p id="section-8.2-2.2.1">Compute the new envelope checksum per <a href="#sec-checksum" class="auto internal xref">Section 5</a><a href="#section-8.2-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-8.2-2.2.1">Compute and persist the stored-generation checksum per
+<a href="#sec-checksum" class="auto internal xref">Section 5</a> using the epoch's installed guard and resulting
+generation metadata.<a href="#section-8.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-8.2-2.3">
-            <p id="section-8.2-2.3.1">Assign the new chunk generation identifier<a href="#section-8.2-2.3.1" class="pilcrow">¶</a></p>
+            <p id="section-8.2-2.3.1">Preserve the generation guard installed by EPOCH_OPEN.<a href="#section-8.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-8.2-2.4">
-            <p id="section-8.2-2.4.1">Transition the chunk to FINALIZED<a href="#section-8.2-2.4.1" class="pilcrow">¶</a></p>
+            <p id="section-8.2-2.4.1">Transition the chunk to FINALIZED.<a href="#section-8.2-2.4.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-8.2-2.5">
-            <p id="section-8.2-2.5.1">Retain the delta log until CHUNK_COMMIT completes; on
-CHUNK_ROLLBACK, undo the deltas by re-applying them (XOR
-self-inverse) and discard the log.<a href="#section-8.2-2.5.1" class="pilcrow">¶</a></p>
+            <p id="section-8.2-2.5.1">Retain the delta log through the private generation. Disposal after
+CHUNK_COMMIT or CHUNK_ROLLBACK follows the retention conditions in
+<a href="#sec-epochs" class="auto internal xref">Section 6</a>; completing one local operation does not waive the
+base predecessor and coordinated-recovery obligations.<a href="#section-8.2-2.5.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <div id="sec-gap-recovery">
@@ -2184,7 +2221,7 @@ self-inverse) and discard the log.<a href="#section-8.2-2.5.1" class="pilcrow">�
           </h4>
 <p id="section-8.2.1-1">NFS4ERR_DELTA_INCOMPLETE reports that a gap exists, not which
 sequence numbers are missing: the CHUNK_FINALIZE result union defined
-in <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span> carries no missing-seq array, and
+in <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span> carries no missing-seq array, and
 this document does not add one.  Recovery is driven from the client's
 own record instead, which is sufficient because the set of deltas the
 client has issued without a success response is a superset of the set
@@ -2225,9 +2262,9 @@ bounded by the delta-log capacity divided by the mean delta size,
 typically low hundreds of entries.  Carrying the array would put
 delta-epoch state in a result union returned by every CHUNK_FINALIZE,
 including the ones that finalize ordinary CHUNK_WRITE generations, so
-this document leaves the base specification's commit path untouched.<a href="#section-8.2.1-4" class="pilcrow">¶</a></p>
+this document leaves the base chunk protocol's commit path untouched.<a href="#section-8.2.1-4" class="pilcrow">¶</a></p>
 <p id="section-8.2.1-5">The CHUNK_COMMIT semantics of
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span> apply unchanged: the
+<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span> apply unchanged: the
 FINALIZED generation becomes COMMITTED atomically.<a href="#section-8.2.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2240,9 +2277,10 @@ FINALIZED generation becomes COMMITTED atomically.<a href="#section-8.2.1-5" cla
         </h3>
 <p id="section-8.3-1">CHUNK_ROLLBACK against a chunk with an open delta epoch causes the
 data server to re-apply every log entry (XORing each into the chunk a
-second time), restoring the pre-epoch bytes.  The log is then
-discarded and the chunk_guard4 CAS state returns to what it was at
-EPOCH_OPEN.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
+second time), restoring the pre-epoch bytes. Log disposal follows
+<a href="#sec-epochs" class="auto internal xref">Section 6</a>. The chunk_guard4 CAS state returns to its EPOCH_OPEN
+predecessor, and the aborted owner triple remains invalidated under
+the base replay rules.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2252,45 +2290,37 @@ EPOCH_OPEN.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
       <h2 id="name-repair-path-interaction">
 <a href="#section-9" class="section-number selfRef">9. </a><a href="#name-repair-path-interaction" class="section-name selfRef">Repair-Path Interaction</a>
       </h2>
-<p id="section-9-1">The repair protocol defined in
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span> coordinates reconstruction
-of missing or damaged chunks from surviving projections.  This
-document adds one new rule for the repair coordinator:<a href="#section-9-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-9-2.1">
-          <p id="section-9-2.1.1">Before reconstructing a chunk from the majority of surviving
-projections, the repair coordinator <span class="bcp14">MUST</span> query each surviving data
-server for the presence of an open delta epoch on that chunk.<a href="#section-9-2.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-9-2.2">
-          <p id="section-9-2.2.1">If any surviving data server reports an open delta epoch, the repair
-coordinator <span class="bcp14">MUST NOT</span> reconstruct from the majority.  Instead, it
-<span class="bcp14">MUST</span> wait for the epoch to close (CHUNK_FINALIZE or
-CHUNK_ROLLBACK) before beginning reconstruction.<a href="#section-9-2.2.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-9-2.3">
-          <p id="section-9-2.3.1">If the epoch's owner lease has expired, OR the epoch's owning
-stateid has been revoked (per <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>),
-the repair coordinator <span class="bcp14">MUST</span> drive CHUNK_ROLLBACK on each
-participating data server (using the CAS guard from the epoch's OPEN
-record) and then proceed with base-specification repair semantics on
-the resulting pre-epoch generation.  Both triggers are wall-clock
-bounded -- lease-expiry by the server's lease-time attribute and
-stateid revocation by the base specification's stateid-revocation
-paths -- so repair cannot stall indefinitely on a wedged writer.<a href="#section-9-2.3.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-9-3">Rationale: if the epoch has partially applied to some but not all
-projections, reconstructing from the majority would silently commit
-the "unchanged" bytes as authoritative and lose any deltas already
-applied.  Waiting for epoch closure (or explicitly rolling it back)
-prevents this laundering path.<a href="#section-9-3" class="pilcrow">¶</a></p>
-<p id="section-9-4">Steady-state repair -- against chunks with no open delta epoch --
-is unchanged from <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>.  The
-delta-log retention rule guarantees that at any moment either the
-pre-epoch generation is intact on every participating data server (open
-epoch case) or a common COMMITTED generation is present on the
-surviving data servers (steady-state case).<a href="#section-9-4" class="pilcrow">¶</a></p>
+<p id="section-9-1">Before choosing repair sources, the repair coordinator <span class="bcp14">MUST</span> use
+CHUNK_HEADER_READ and the base repair procedures to identify
+unsettled PENDING or FINALIZED generations on the participating
+data servers. It need not distinguish a delta generation from a
+full CHUNK_WRITE generation: both require explicit settlement.
+CHUNK_FINALIZE alone does not establish a committed repair source.<a href="#section-9-1" class="pilcrow">¶</a></p>
+<p id="section-9-2">If the original writer can safely complete its transaction, repair
+waits for a coherent committed outcome. Otherwise the metadata server
+<span class="bcp14">MUST</span> withdraw obsolete mutation access and establish the selected
+coupling model's admitted-I/O drain barrier before transferring
+custody or authorizing coordinator-driven rollback. Under loose
+coupling this is the layout's synthetic-credential
+fencing barrier in <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-10#section-4.2" class="relref">Section 4.2</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">BASE</a>]</span>; layout recall or lease expiry alone is insufficient.<a href="#section-9-2" class="pilcrow">¶</a></p>
+<p id="section-9-3">The designated repair actor uses the base escrow and adoption
+operations and names each generation by its exact recorded owner
+triple. It <span class="bcp14">MUST</span> establish a coherent committed outcome or explicitly
+roll back the identified private generations before using them as
+repair sources. Partially committed transactions follow the base
+predecessor-retention and custody rules; authorization withdrawal
+alone does not choose their outcome. The data server <span class="bcp14">MUST</span> preserve private generations, their needed
+logs, owner-to-index associations, and required predecessors under
+the base retention rules. Log disposal after a local COMMIT or
+ROLLBACK follows <a href="#sec-epochs" class="auto internal xref">Section 6</a> and cannot destroy information
+needed for subsequent coordinated recovery.<a href="#section-9-3" class="pilcrow">¶</a></p>
+<p id="section-9-4">A projection that cannot be fenced and drained <span class="bcp14">MUST</span> remain excluded.
+It <span class="bcp14">MUST NOT</span> rejoin normal service until its obsolete access is
+withdrawn and its retained state is settled or safely replaced under
+the base repair rules. Loose coupling provides no data-server-observed
+metadata-client lease from which to infer a wall-clock rollback bound.<a href="#section-9-4" class="pilcrow">¶</a></p>
+<p id="section-9-5">Steady-state repair against a coherent COMMITTED generation is
+unchanged from <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span>.<a href="#section-9-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-revocation">
@@ -2298,37 +2328,30 @@ surviving data servers (steady-state case).<a href="#section-9-4" class="pilcrow
       <h2 id="name-layout-revocation-and-state">
 <a href="#section-10" class="section-number selfRef">10. </a><a href="#name-layout-revocation-and-state" class="section-name selfRef">Layout Revocation and Stateid Semantics</a>
       </h2>
-<p id="section-10-1">CB_LAYOUTRECALL is defined in <span>[<a href="#RFC5661" class="cite xref">RFC5661</a>]</span>; the stateid-revocation
-paths (TRUST_STATEID, REVOKE_STATEID, BULK_REVOKE_STATEID) are
-defined in <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>.  A delta
-epoch is bound to the client's active layout and stateid; when either
-is revoked mid-epoch, the data server <span class="bcp14">MUST</span>:<a href="#section-10-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-10-2.1">
-          <p id="section-10-2.1.1">Discard any in-flight CHUNK_XOR_DELTA operations for that
-(stateid, chunk) pair<a href="#section-10-2.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-10-2.2">
-          <p id="section-10-2.2.1">Apply CHUNK_ROLLBACK semantics (<a href="#sec-state-machine" class="auto internal xref">Section 8</a>) to close the
-epoch, restoring the pre-epoch generation<a href="#section-10-2.2.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-10-2.3">
-          <p id="section-10-2.3.1">Discard the delta log<a href="#section-10-2.3.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-10-3">A client that receives a revocation notification (via CB_LAYOUTRECALL
-or an explicit stateid revocation) <span class="bcp14">MUST</span> assume any epoch it had open
-against the affected file has been rolled back and <span class="bcp14">MUST NOT</span> issue
-CHUNK_XOR_DELTA against that stateid.  The client <span class="bcp14">MAY</span> reissue the
-edit sequence as CHUNK_WRITE operations under a fresh layout and
-stateid; the write-retry semantics of
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span> apply.<a href="#section-10-3" class="pilcrow">¶</a></p>
-<p id="section-10-4">This resolves the "layout recalled mid-delta" failure mode without
-introducing a new commit protocol: the revocation paths of <span>[<a href="#RFC5661" class="cite xref">RFC5661</a>]</span>
-and <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span> already tear
-down the client's authority to write, and the data server's duty on
-revocation is to preserve the last-committed state -- which is
-exactly what pre-epoch rollback delivers.<a href="#section-10-4" class="pilcrow">¶</a></p>
+<p id="section-10-1">CB_LAYOUTRECALL is defined in <span>[<a href="#RFC5661" class="cite xref">RFC5661</a>]</span>. Trusted authorization
+withdrawal uses <span>[<a href="#I-D.haynes-nfsv4-trusted-stateids" class="cite xref">TRUST</a>]</span>; backend-only
+coupling uses its backend protocol, and loose coupling uses
+synthetic-credential fencing. The selected model determines how
+obsolete access is stopped and previously admitted operations drain.<a href="#section-10-1" class="pilcrow">¶</a></p>
+<p id="section-10-2">A recalled client <span class="bcp14">MUST</span> stop opening epochs on the recalled range
+and resolve its outstanding operations under the base recall rules.
+It <span class="bcp14">MUST NOT</span> assume a data server has rolled back an epoch merely
+because the layout was recalled or its metadata-server lease expired.
+The data server does not observe those client/metadata-server events
+through an anonymous data stateid.<a href="#section-10-2" class="pilcrow">¶</a></p>
+<p id="section-10-3">When authorization is withdrawn, the data server <span class="bcp14">MUST</span> prevent new
+mutations under the withdrawn context and drain its admitted work
+before acknowledging the corresponding barrier. It <span class="bcp14">MUST</span> preserve
+unsettled private generations, logs, predecessors, and held locks
+for explicit settlement under <a href="#sec-repair" class="auto internal xref">Section 9</a>. Withdrawal is not an
+instruction to roll back every epoch or discard its log.<a href="#section-10-3" class="pilcrow">¶</a></p>
+<p id="section-10-4">After losing authorization, a client <span class="bcp14">MUST NOT</span> continue a delta epoch
+under replacement credentials or a fresh stateid merely because the
+writer identifier matches. It <span class="bcp14">MUST</span> resolve uncertain results and
+obtain independent authorization before retrying. Epoch ownership is
+the recorded owner, guard, and originating context; neither a new
+token nor the shared anonymous stateid transfers it. The base
+write-retry, custody, and invalidated-triple rules apply.<a href="#section-10-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-xdr-extraction">
@@ -2372,7 +2395,7 @@ sh extract.sh &lt; spec.txt &gt; flex_files2_delta_prot.x
 <p id="section-11-5">The effect of the script is to remove leading blank space from each
 line, plus a sentinel sequence of "///".<a href="#section-11-5" class="pilcrow">¶</a></p>
 <p id="section-11-6">The XDR extracted from this document is not self-contained: it
-amends the XDR of <span>[<a href="#RFC7863" class="cite xref">RFC7863</a>]</span> and <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>,
+amends the XDR of <span>[<a href="#RFC7863" class="cite xref">RFC7863</a>]</span> and <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span>,
 and the amendment blocks are to be placed at the extension points
 those documents define.<a href="#section-11-6" class="pilcrow">¶</a></p>
 </section>
@@ -2409,16 +2432,17 @@ waits for closure or explicitly rolls back.<a href="#section-12.1-2" class="pilc
         <h3 id="name-transport-security">
 <a href="#section-12.2" class="section-number selfRef">12.2. </a><a href="#name-transport-security" class="section-name selfRef">Transport Security</a>
         </h3>
-<p id="section-12.2-1">CHUNK_XOR_DELTA <span class="bcp14">MUST</span> be issued over a transport that provides
-integrity protection at the RPC layer (for example RPCSEC_GSS with
-krb5i <span>[<a href="#RFC5661" class="cite xref">RFC5661</a>]</span>, or an equivalent mechanism).  This requirement
-binds regardless of the transport-security posture of any other
-flexible file v2 layout data-server operation: a delta write applied
-to a projection whose integrity is not authenticated is
-indistinguishable at the data server from a forged write and cannot be
-reconciled by any downstream mechanism defined in this document.  The
-wire XDR carries no confidentiality of its own and its integrity is
-not self-authenticating.<a href="#section-12.2-1" class="pilcrow">¶</a></p>
+<p id="section-12.2-1">The transport-security requirements and deployment model of
+<span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-10#section-20.1" class="relref">Section 20.1</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">BASE</a>]</span> apply to CHUNK_XOR_DELTA as
+they do to CHUNK_WRITE. This extension adds no separate mandatory
+transport-security profile.<a href="#section-12.2-1" class="pilcrow">¶</a></p>
+<p id="section-12.2-2">Integrity protection is <span class="bcp14">RECOMMENDED</span> for delta traffic. Delta
+requests carry no independent checksum of the request bytes, and
+the stored chunk checksum does not authenticate an incoming request.
+Protection can be provided by RPCSEC_GSS integrity or privacy, or
+RPC-over-TLS, under the layout's transport-security rules. An AUTH_SYS
+deployment retains the base model's trust in clients and its network;
+selecting a delta operation does not change that trust model.<a href="#section-12.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="denial-of-service-via-open-epochs">
@@ -2443,7 +2467,11 @@ reconstructing<a href="#section-12.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-12.3-3">A data server <span class="bcp14">SHOULD</span> impose an implementation-defined aggregate cap on
-the number of concurrent open epochs per client stateid.  On hitting
+the number of concurrent open epochs per originating authorization
+context and data file, with aggregate per-file or authenticated-peer
+limits where needed. The anonymous stateid and client-presented
+writer identifiers <span class="bcp14">MUST NOT</span> be treated as independently authenticated
+quota identities.  On hitting
 the cap, further EPOCH_OPEN attempts <span class="bcp14">MUST</span> be rejected with
 NFS4ERR_DELAY <span>[<a href="#RFC5661" class="cite xref">RFC5661</a>]</span> (retriable at the RPC layer without
 protocol-level state change; more idiomatic than NFS4ERR_RESOURCE for
@@ -2453,10 +2481,11 @@ EPOCH_OPEN immediately; it <span class="bcp14">SHOULD</span> first close (via CH
 CHUNK_ROLLBACK) at least one of its currently open epochs, then <span class="bcp14">MAY</span>
 retry.  Retrying without closing an epoch is protocol-legal but will
 typically fail again with NFS4ERR_DELAY.<a href="#section-12.3-3" class="pilcrow">¶</a></p>
-<p id="section-12.3-4">The metadata server's remedy against an unresponsive-writer scenario
-is layout recall or stateid revocation (<a href="#sec-revocation" class="auto internal xref">Section 10</a>), which
-forces data server rollback of all epochs bound to the revoked
-stateid.<a href="#section-12.3-4" class="pilcrow">¶</a></p>
+<p id="section-12.3-4">For an unresponsive writer, the metadata server recalls the layout
+or initiates recovery, then fences and drains the writer's obsolete
+access under <a href="#sec-revocation" class="auto internal xref">Section 10</a>. It arranges explicit settlement
+through the base repair operations. Resource pressure <span class="bcp14">MUST NOT</span> cause
+the data server to discard an unsettled generation or its delta log.<a href="#section-12.3-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="retransmit-mismatch">
@@ -2496,7 +2525,7 @@ chunk in question; no additional confidentiality boundary is crossed.<a href="#s
         </h3>
 <p id="section-12.6-1">Deployments that wish to further narrow the writer set for a file <span class="bcp14">MAY</span>
 set the layout flag FFV2_FLAGS_DELTA_OWNER_ONLY (defined here,
-registered against <code>ffv2_layout_flags4</code>).  When set on a layout, data
+registered against <code>ffv2_flags4</code> in <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-10#section-6.2.1" class="relref">Section 6.2.1</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">BASE</a>]</span>).  When set on a layout, data
 servers <span class="bcp14">MUST</span> reject CHUNK_XOR_DELTA whose <code>cxda_owner</code> does not match
 the <code>chunk_owner4</code> of the current COMMITTED generation of the target
 chunk.  This restricts delta epochs to the writer who last wrote the
@@ -2530,13 +2559,12 @@ the capability conjunction structurally excludes them.<a href="#section-12.7-1" 
 <a href="#section-13" class="section-number selfRef">13. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
       </h2>
 <p id="section-13-1">Following the pattern established by the flexible file v2 layout family
-(<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>) that operation numbers
+(<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span> and <span>[<a href="#I-D.haynes-nfsv4-trusted-stateids" class="cite xref">TRUST</a>]</span>) that operation numbers
 in the NFSv4.2 opnum space are assigned by publication of the
 specifying document, operation number 100 is assigned to
 CHUNK_XOR_DELTA by publication of this document.  No IANA action
-is requested for the operation number.  100 was the next value
-available above the range <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span> and the
-proxy server document allocate.<a href="#section-13-1" class="pilcrow">¶</a></p>
+is requested for the operation number.  The preceding operation assignments are specified by <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span>,
+<span>[<a href="#I-D.haynes-nfsv4-trusted-stateids" class="cite xref">TRUST</a>]</span>, and <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-proxy-server" class="cite xref">PROXY</a>]</span>.<a href="#section-13-1" class="pilcrow">¶</a></p>
 <p id="section-13-2">Opcode values <span class="bcp14">MUST NOT</span> overlap across family documents; a future
 extension <span class="bcp14">MUST</span> take the next available value, and <span class="bcp14">MUST NOT</span> re-use any
 value the family has already allocated.<a href="#section-13-2" class="pilcrow">¶</a></p>
@@ -2548,7 +2576,7 @@ value the family has already allocated.<a href="#section-13-2" class="pilcrow">�
         </h3>
 <p id="section-13.1-1">Add a new column named "XOR-Delta-Capable" (boolean) to the
 "Flexible File Version 2 Layout Type Erasure Coding Type Registry"
-defined in <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>.
+defined in <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-encoding-registry-00#section-6" class="relref">Section 6</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-encoding-registry" class="cite xref">ENCODINGS</a>]</span>.
 The column is called EC_ENC_FLAGS_XOR_DELTA_CAPABLE in prose
 references.<a href="#section-13.1-1" class="pilcrow">¶</a></p>
 <p id="section-13.1-2">Set for encodings whose parity is expressible as an XOR combination
@@ -2557,7 +2585,7 @@ from a single projection (systematic property).  Clear otherwise.
 Initial assignments:<a href="#section-13.1-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-13.1-3.1">
-            <p id="section-13.1-3.1.1">FFV2_ENCODING_MIRRORED: SET (identity encoding; delta at
+            <p id="section-13.1-3.1.1">FFV2_ENCODING_REPLICATED: SET (identity encoding; delta at
 <code>(chunk_offset, bin_offset)</code> applied to every mirror at the same
 offset converges to the correct state)<a href="#section-13.1-3.1.1" class="pilcrow">¶</a></p>
 </li>
@@ -2600,7 +2628,7 @@ structurally inapplicable.<a href="#section-13.1-3.7.1" class="pilcrow">¶</a></
         </h3>
 <p id="section-13.2-1">Add a new column named "XOR-Affine" (boolean) to the
 "Flexible File Version 2 Layout Type Checksum Algorithm Registry"
-defined in <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>.  The column is
+defined in <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-chunks-00#section-16.4" class="relref">Section 16.4</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span>.  The column is
 called CHECKSUM_FLAGS_XOR_AFFINE in prose references.<a href="#section-13.2-1" class="pilcrow">¶</a></p>
 <p id="section-13.2-2">Set for algorithms that satisfy the XOR-affine identity defined
 in <a href="#sec-terminology" class="auto internal xref">Section 2</a>; clear otherwise.  Initial assignments:<a href="#section-13.2-2" class="pilcrow">¶</a></p>
@@ -2649,7 +2677,7 @@ correct answer for every entry, including CHECKSUM_ALG_NONE
         <h3 id="name-new-error-codes">
 <a href="#section-13.3" class="section-number selfRef">13.3. </a><a href="#name-new-error-codes" class="section-name selfRef">New Error Codes</a>
         </h3>
-<p id="section-13.3-1">Following the pattern established by <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>
+<p id="section-13.3-1">Following the pattern established by <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span>
 that nfsstat4 codes scoped to the flexible file v2 layout protocol
 family are assigned by publication of the specifying document (no IANA
 nfsstat4 registry exists), this document assigns the codes in
@@ -2686,7 +2714,7 @@ one.<a href="#section-13.3-3.4.1" class="pilcrow">¶</a></p>
         <dd class="break"></dd>
 </dl>
 <p id="section-13.3-4">No IANA action is requested for these codes.  The values 10110 and
-10111 are chosen to sit above the base specification's cluster (10100 =
+10111 are chosen to sit above the base chunk protocol's cluster (10100 =
 NFS4ERR_CHUNK_GUARDED and neighbors) with a gap for future
 CHUNK operation codes.<a href="#section-13.3-4" class="pilcrow">¶</a></p>
 </section>
@@ -2696,8 +2724,7 @@ CHUNK operation codes.<a href="#section-13.3-4" class="pilcrow">¶</a></p>
         <h3 id="name-new-layout-flag">
 <a href="#section-13.4" class="section-number selfRef">13.4. </a><a href="#name-new-layout-flag" class="section-name selfRef">New Layout Flag</a>
         </h3>
-<p id="section-13.4-1">Following the same pattern (no IANA registry for flexible file v2 layout
-flags), this document assigns:<a href="#section-13.4-1" class="pilcrow">¶</a></p>
+<p id="section-13.4-1">Following the layout flag definition in <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-10#section-6.2.1" class="relref">Section 6.2.1</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">BASE</a>]</span>, this document assigns:<a href="#section-13.4-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-13.4-2.1">
             <p id="section-13.4-2.1.1">FFV2_FLAGS_DELTA_OWNER_ONLY = 0x00000100: restricts
@@ -2706,7 +2733,7 @@ chunk.<a href="#section-13.4-2.1.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-13.4-3">The bit value 0x00000100 is chosen to sit clear of
-FFV2_FLAGS_ONLY_ONE_WRITER (0x00000010, base specification) and the
+FFV2_FLAGS_ONLY_ONE_WRITER (0x00000010, <span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-10#section-6.2.1" class="relref">Section 6.2.1</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">BASE</a>]</span>) and the
 low-order bits inherited from ff_flags4.  No IANA action is
 requested.<a href="#section-13.4-3" class="pilcrow">¶</a></p>
 </section>
@@ -2724,9 +2751,21 @@ requested.<a href="#section-13.4-3" class="pilcrow">¶</a></p>
 <a href="#section-14.1" class="section-number selfRef">14.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
         </h3>
 <dl class="references">
-<dt id="I-D.haynes-nfsv4-flexfiles-v2">[I-D.haynes-nfsv4-flexfiles-v2]</dt>
+<dt id="I-D.haynes-nfsv4-flexfiles-v2">[BASE]</dt>
         <dd>
-<span class="refAuthor">Haynes, T.</span>, <span class="refTitle">"Parallel NFS (pNFS) Flexible File Layout Version 2"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-haynes-nfsv4-flexfiles-v2-08</span>, <time datetime="2026-08-07" class="refDate">7 August 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-08">https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-08</a>&gt;</span>. </dd>
+<span class="refAuthor">Haynes, T.</span>, <span class="refTitle">"Parallel NFS (pNFS) Flexible File Layout Version 2"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-haynes-nfsv4-flexfiles-v2-10</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-10">https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-10</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.haynes-nfsv4-flexfiles-v2-chunks">[CHUNKS]</dt>
+        <dd>
+<span class="refAuthor">Haynes, T.</span>, <span class="refTitle">"Chunk Substrate and Operations for the Flexible File Version 2 Layout Type"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-haynes-nfsv4-flexfiles-v2-chunks-00</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-chunks-00">https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-chunks-00</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.haynes-nfsv4-flexfiles-v2-encoding-registry">[ENCODINGS]</dt>
+        <dd>
+<span class="refAuthor">Haynes, T.</span>, <span class="refTitle">"Encoding Framework and Registry"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-haynes-nfsv4-flexfiles-v2-encoding-registry-00</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-encoding-registry-00">https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-encoding-registry-00</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.haynes-nfsv4-flexfiles-v2-mojette">[MOJETTE]</dt>
+        <dd>
+<span class="refAuthor">Haynes, T.</span>, <span class="refTitle">"Mojette Transform Encodings"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-haynes-nfsv4-flexfiles-v2-mojette-00</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-mojette-00">https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-mojette-00</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC2119">[RFC2119]</dt>
         <dd>
@@ -2745,8 +2784,20 @@ requested.<a href="#section-13.4-3" class="pilcrow">¶</a></p>
 <span class="refAuthor">Haynes, T.</span>, <span class="refTitle">"Network File System (NFS) Version 4 Minor Version 2 External Data Representation Standard (XDR) Description"</span>, <span class="seriesInfo">RFC 7863</span>, <span class="seriesInfo">DOI 10.17487/RFC7863</span>, <time datetime="2016-11" class="refDate">November 2016</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7863">https://www.rfc-editor.org/rfc/rfc7863</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC8174">[RFC8174]</dt>
-      <dd>
+        <dd>
 <span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.haynes-nfsv4-flexfiles-v2-rs-vandermonde">[RS]</dt>
+        <dd>
+<span class="refAuthor">Haynes, T.</span>, <span class="refTitle">"Reed-Solomon Vandermonde Encoding"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-haynes-nfsv4-flexfiles-v2-rs-vandermonde-00</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-rs-vandermonde-00">https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-rs-vandermonde-00</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.haynes-nfsv4-trusted-stateids">[TRUST]</dt>
+        <dd>
+<span class="refAuthor">Haynes, T.</span>, <span class="refTitle">"pNFS Trusted Stateid Control Protocol"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-haynes-nfsv4-trusted-stateids-00</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-trusted-stateids-00">https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-trusted-stateids-00</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.haynes-nfsv4-flexfiles-v2-xor-parity">[XOR]</dt>
+      <dd>
+<span class="refAuthor">Haynes, T.</span>, <span class="refTitle">"XOR Parity Encoding"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-haynes-nfsv4-flexfiles-v2-xor-parity-00</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-xor-parity-00">https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-xor-parity-00</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -2762,8 +2813,16 @@ requested.<a href="#section-13.4-3" class="pilcrow">¶</a></p>
 <span class="refAuthor">Guédon, J-P.</span> and <span class="refAuthor">N. Normand</span>, <span class="refTitle">"The Mojette Transform: Application to Image Coding"</span>, <time datetime="1995" class="refDate">1995</time>. </dd>
 <dd class="break"></dd>
 <dt id="POSIX">[POSIX]</dt>
-      <dd>
+        <dd>
 <span class="refAuthor">IEEE</span> and <span class="refAuthor">The Open Group</span>, <span class="refTitle">"IEEE Standard for Information Technology--Portable Operating System Interface (POSIX) Base Specifications, Issue 8"</span>, <span class="seriesInfo">IEEE Std 1003.1-2024</span>, <time datetime="2024" class="refDate">2024</time>, <span>&lt;<a href="https://standards.ieee.org/ieee/1003.1/7700/">https://standards.ieee.org/ieee/1003.1/7700/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.haynes-nfsv4-flexfiles-v2-proxy-server">[PROXY]</dt>
+        <dd>
+<span class="refAuthor">Haynes, T.</span>, <span class="refTitle">"Proxy-Driven Server for Flexible Files Version 2"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-haynes-nfsv4-flexfiles-v2-proxy-server-05</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-proxy-server-05">https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-proxy-server-05</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.haynes-nfsv4-flexfiles-v2-requirements">[REQUIREMENTS]</dt>
+      <dd>
+<span class="refAuthor">Haynes, T.</span>, <span class="refTitle">"Requirements and Rationale for the Flexible File Version 2 Layout Type"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-haynes-nfsv4-flexfiles-v2-requirements-00</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-requirements-00">https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-requirements-00</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -2799,7 +2858,7 @@ independent 4 KiB writes<a href="#appendix-A.1-1.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.1-1.4">
             <p id="appendix-A.1-1.4.1">Ranks are block-aligned per the HPC guidance in
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>; no two ranks write
+<span><a href="https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-flexfiles-v2-requirements-00#section-5" class="relref">Section 5</a> of [<a href="#I-D.haynes-nfsv4-flexfiles-v2-requirements" class="cite xref">REQUIREMENTS</a>]</span>; no two ranks write
 into the same 2 MiB stripe within a single checkpoint interval<a href="#appendix-A.1-1.4.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.1-1.5">
@@ -2906,7 +2965,7 @@ CHUNK_COMMIT on every affected chunk.<a href="#appendix-A.3-2.5.1" class="pilcro
 </li>
         </ol>
 <p id="appendix-A.3-3">Step 4 is needed because the base CHUNK_WRITE path in
-<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span> is a whole-chunk-generation
+<span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span> is a whole-chunk-generation
 producer with no small-write fast path.  For delta-eligible
 encodings, CHUNK_XOR_DELTA is what the client uses to update the
 data shard alongside the parity shards.<a href="#appendix-A.3-3" class="pilcrow">¶</a></p>
@@ -2943,7 +3002,7 @@ the checkpoint workload of <a href="#sec-example-hpc" class="auto internal xref"
 sizes stated there -- and not protocol guarantees.  They vary with
 workload, encoding parameters, chunk size, and fabric topology, and
 the assumptions they rest on are listed after the table.<a href="#appendix-A.4-1" class="pilcrow">¶</a></p>
-<p id="appendix-A.4-2">Path A = CHUNK_WRITE (from <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2" class="cite xref">I-D.haynes-nfsv4-flexfiles-v2</a>]</span>);
+<p id="appendix-A.4-2">Path A = CHUNK_WRITE (from <span>[<a href="#I-D.haynes-nfsv4-flexfiles-v2-chunks" class="cite xref">CHUNKS</a>]</span>);
 Path B = CHUNK_XOR_DELTA (this document).<a href="#appendix-A.4-2" class="pilcrow">¶</a></p>
 <table class="center" id="table-1">
           <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
@@ -3057,6 +3116,8 @@ delta logic, Linux md RAID-5/6's P-shard XOR delta path, and Ceph's
 partial-parity-update optimization for RADOS erasure-coded pools.
 The specific application to XOR-based Mojette in the pNFS
 data-server context is due to David Flynn.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+<p id="appendix-B-2">Jon Curley observed that this family of drafts tends to assume
+loosely coupled storage devices.<a href="#appendix-B-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="authors-addresses">

@@ -4,8 +4,8 @@
 
 Network File System Version 4                                  T. Haynes
 Internet-Draft                                               Hammerspace
-Intended status: Standards Track                       15 September 2026
-Expires: 19 March 2027
+Intended status: Standards Track                        28 December 2026
+Expires: 1 July 2027
 
 
    Delta-Write Extension for the Flexible File Version 2 Layout Type
@@ -13,18 +13,18 @@ Expires: 19 March 2027
 
 Abstract
 
-   The Flexible File Version 2 pNFS layout type defines a chunk-oriented
-   data-server protocol in which every write is a full-chunk payload.
-   For workloads that make small edits to files protected by an XOR-
-   based erasure encoding, this forces client-side stripe fetch, re-
-   encode, and transmit on every edit, with wire amplification of three
-   to four orders of magnitude per byte edited.  This document defines
-   an optional extension, CHUNK_XOR_DELTA, that lets a client transmit a
-   per-projection XOR delta directly to each data server holding a
-   projection of the affected stripe; the data server applies the delta
-   locally.  The extension is restricted to XOR-linear systematic
-   encodings and XOR-affine checksums, using the existing chunk state
-   machine with no new commit protocol.
+   The Flexible File Version 2 layout type for Parallel NFS (pNFS)
+   defines a chunk-oriented data-server protocol in which every write is
+   a full-chunk payload.  For workloads that make small edits to files
+   protected by an XOR-based erasure encoding, this forces client-side
+   stripe fetch, re-encode, and transmit on every edit, with wire
+   amplification of three to four orders of magnitude per byte edited.
+   This document defines an optional extension, CHUNK_XOR_DELTA, that
+   lets a client transmit a per-projection XOR delta directly to each
+   data server holding a projection of the affected stripe; the data
+   server applies the delta locally.  The extension is restricted to
+   XOR-linear systematic encodings and XOR-affine checksums, using the
+   existing chunk state machine with no new commit protocol.
 
 About This Document
 
@@ -49,6 +49,15 @@ Status of This Memo
    This Internet-Draft is submitted in full conformance with the
    provisions of BCP 78 and BCP 79.
 
+
+
+
+
+Haynes                     Expires 1 July 2027                  [Page 1]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
    Internet-Drafts are working documents of the Internet Engineering
    Task Force (IETF).  Note that other groups may also distribute
    working documents as Internet-Drafts.  The list of current Internet-
@@ -59,7 +68,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 19 March 2027.
+   This Internet-Draft will expire on 1 July 2027.
 
 Copyright Notice
 
@@ -77,72 +86,89 @@ Copyright Notice
 
 Table of Contents
 
-   1.  Introduction
-     1.1.  Requirements Language
-     1.2.  Relationship to Base Specification
-   2.  Terminology
-   3.  Encoding-Family Scope
+   1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   3
+     1.1.  Requirements Language . . . . . . . . . . . . . . . . . .   5
+     1.2.  Relationship to Base Specification  . . . . . . . . . . .   6
+   2.  Terminology . . . . . . . . . . . . . . . . . . . . . . . . .   6
+   3.  Encoding-Family Scope . . . . . . . . . . . . . . . . . . . .   7
    4.  Operation 100: CHUNK_XOR_DELTA - Apply XOR Delta to Stored
-           Chunk
-     4.1.  OPERATION NUMBER AND DISPATCH
-     4.2.  ARGUMENTS
-     4.3.  RESULTS
-     4.4.  DESCRIPTION
-     4.5.  RETURN VALUES
-   5.  Checksum-Homomorphism and Envelope Handling
-   6.  Delta Epochs and Per-Chunk State
-     6.1.  Delta Log Structure
-     6.2.  Log Size Bound and Overflow
-     6.3.  Log Retention and Garbage Collection
-   7.  Concurrency Semantics
-     7.1.  Split-Open Recovery
-     7.2.  Retransmission
-   8.  Interaction with the Chunk State Machine
-     8.1.  Visibility Rules
-     8.2.  CHUNK_FINALIZE Semantics for a Delta Epoch
-       8.2.1.  Gap Recovery on NFS4ERR_DELTA_INCOMPLETE
-     8.3.  CHUNK_ROLLBACK Semantics for a Delta Epoch
-   9.  Repair-Path Interaction
-   10. Layout Revocation and Stateid Semantics
-   11. XDR Description of the CHUNK_XOR_DELTA Operation
-   12. Security Considerations
-     12.1.  Authorization Equivalence
-     12.2.  Transport Security
-     12.3.  Denial of Service via Open Epochs
-     12.4.  Retransmit Mismatch
-     12.5.  Log-Capacity Disclosure
-     12.6.  Optional Ownership Restriction
-     12.7.  Cryptographic-Checksum Deployments
-   13. IANA Considerations
-     13.1.  Encoding Registry: XOR-Delta-Capable Column
-     13.2.  Checksum Registry: XOR-Affine Column
-     13.3.  New Error Codes
-     13.4.  New Layout Flag
-   14. References
-     14.1.  Normative References
-     14.2.  Informative References
-   Appendix A.  Worked Example: HPC Checkpoint at 1000 Ranks
-     A.1.  Scenario
-     A.2.  Path A: Base CHUNK_WRITE
-     A.3.  Path B: CHUNK_XOR_DELTA
-     A.4.  Cost Comparison
-     A.5.  Assumptions and Caveats
-   Acknowledgments
-   Author's Address
+           Chunk . . . . . . . . . . . . . . . . . . . . . . . . . .   8
+     4.1.  OPERATION NUMBER AND DISPATCH . . . . . . . . . . . . . .   9
+     4.2.  ARGUMENTS . . . . . . . . . . . . . . . . . . . . . . . .   9
+     4.3.  RESULTS . . . . . . . . . . . . . . . . . . . . . . . . .  10
+     4.4.  DESCRIPTION . . . . . . . . . . . . . . . . . . . . . . .  10
+     4.5.  RETURN VALUES . . . . . . . . . . . . . . . . . . . . . .  12
+   5.  Checksum-Homomorphism and Envelope Handling . . . . . . . . .  13
+   6.  Delta Epochs and Per-Chunk State  . . . . . . . . . . . . . .  14
+     6.1.  Delta Log Structure . . . . . . . . . . . . . . . . . . .  15
+     6.2.  Log Size Bound and Overflow . . . . . . . . . . . . . . .  15
+     6.3.  Log Retention and Garbage Collection  . . . . . . . . . .  16
+   7.  Concurrency Semantics . . . . . . . . . . . . . . . . . . . .  16
+     7.1.  Split-Open Recovery . . . . . . . . . . . . . . . . . . .  17
+     7.2.  Retransmission  . . . . . . . . . . . . . . . . . . . . .  17
+
+
+
+Haynes                     Expires 1 July 2027                  [Page 2]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
+   8.  Interaction with the Chunk State Machine  . . . . . . . . . .  17
+     8.1.  Visibility Rules  . . . . . . . . . . . . . . . . . . . .  17
+     8.2.  CHUNK_FINALIZE Semantics for a Delta Epoch  . . . . . . .  18
+       8.2.1.  Gap Recovery on NFS4ERR_DELTA_INCOMPLETE  . . . . . .  18
+     8.3.  CHUNK_ROLLBACK Semantics for a Delta Epoch  . . . . . . .  19
+   9.  Repair-Path Interaction . . . . . . . . . . . . . . . . . . .  20
+   10. Layout Revocation and Stateid Semantics . . . . . . . . . . .  20
+   11. XDR Description of the CHUNK_XOR_DELTA Operation  . . . . . .  21
+   12. Security Considerations . . . . . . . . . . . . . . . . . . .  22
+     12.1.  Authorization Equivalence  . . . . . . . . . . . . . . .  22
+     12.2.  Transport Security . . . . . . . . . . . . . . . . . . .  22
+     12.3.  Denial of Service via Open Epochs  . . . . . . . . . . .  22
+     12.4.  Retransmit Mismatch  . . . . . . . . . . . . . . . . . .  23
+     12.5.  Log-Capacity Disclosure  . . . . . . . . . . . . . . . .  23
+     12.6.  Optional Ownership Restriction . . . . . . . . . . . . .  24
+     12.7.  Cryptographic-Checksum Deployments . . . . . . . . . . .  24
+   13. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  24
+     13.1.  Encoding Registry: XOR-Delta-Capable Column  . . . . . .  24
+     13.2.  Checksum Registry: XOR-Affine Column . . . . . . . . . .  25
+     13.3.  New Error Codes  . . . . . . . . . . . . . . . . . . . .  26
+     13.4.  New Layout Flag  . . . . . . . . . . . . . . . . . . . .  27
+   14. References  . . . . . . . . . . . . . . . . . . . . . . . . .  27
+     14.1.  Normative References . . . . . . . . . . . . . . . . . .  27
+     14.2.  Informative References . . . . . . . . . . . . . . . . .  28
+   Appendix A.  Worked Example: HPC Checkpoint at 1000 Ranks . . . .  29
+     A.1.  Scenario  . . . . . . . . . . . . . . . . . . . . . . . .  29
+     A.2.  Path A: Base CHUNK_WRITE  . . . . . . . . . . . . . . . .  30
+     A.3.  Path B: CHUNK_XOR_DELTA . . . . . . . . . . . . . . . . .  31
+     A.4.  Cost Comparison . . . . . . . . . . . . . . . . . . . . .  32
+     A.5.  Assumptions and Caveats . . . . . . . . . . . . . . . . .  33
+   Acknowledgments . . . . . . . . . . . . . . . . . . . . . . . . .  33
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  33
 
 1.  Introduction
 
-   The base Flexible File Version 2 specification
-   [I-D.haynes-nfsv4-flexfiles-v2] defines the CHUNK_WRITE operation as
-   the sole client-issued data-write operation against a data server.
-   Each CHUNK_WRITE carries a full chunk payload -- either a block (for
-   mirrored layouts) or a shard (for erasure-coded layouts) -- which the
-   data server places in the PENDING state and later transitions to
-   FINALIZED and COMMITTED through the operations of the chunk state
-   machine defined in [I-D.haynes-nfsv4-flexfiles-v2].
+   Parallel NFS (pNFS) separates metadata management from data access.
+
+   The chunk protocol in Section 11.11 of [CHUNKS] defines CHUNK_WRITE
+   for full-chunk client writes to a data server.  Each CHUNK_WRITE
+   carries a full chunk payload -- either a block (for mirrored layouts)
+   or a shard (for erasure-coded layouts) -- which the data server
+   places in the PENDING state and later transitions to FINALIZED and
+   COMMITTED through the operations of the chunk state machine defined
+   in [CHUNKS].
 
    For workloads with the following combination of properties, this
    model has an unavoidable wire-amplification cost:
+
+
+
+
+Haynes                     Expires 1 July 2027                  [Page 3]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
 
    *  Small edits (bytes to kilobytes) inside larger chunks (typically
       tens of kilobytes to megabytes)
@@ -156,16 +182,16 @@ Table of Contents
       bytes edited
 
    The paradigmatic example is the "Multiple writers, disjoint regions
-   (rare)" workload class named in the Use Cases section of
-   [I-D.haynes-nfsv4-flexfiles-v2]: high-performance computing (HPC)
-   checkpoint workloads in which thousands of ranks write disjoint
-   regions of the same file in lockstep.  For a 16-byte edit inside a
-   256 KiB stripe, the base CHUNK_WRITE path costs approximately 256 KiB
-   of stripe fetch plus 384 KiB of new-stripe-plus-parity transmit per
-   writer per checkpoint interval -- an amplification of roughly 4x10^4
-   over the logical edited bytes for that configuration.  Figures
-   throughout this document are illustrative of the workloads described,
-   not performance guarantees.
+   (rare)" workload class named in the Section 5 of [REQUIREMENTS]:
+   high-performance computing (HPC) checkpoint workloads in which
+   thousands of ranks write disjoint regions of the same file in
+   lockstep.  For a 16-byte edit inside a 256 KiB stripe, the base
+   CHUNK_WRITE path costs approximately 256 KiB of stripe fetch plus 384
+   KiB of new-stripe-plus-parity transmit per writer per checkpoint
+   interval -- an amplification of roughly 4x10^4 over the logical
+   edited bytes for that configuration.  Figures throughout this
+   document are illustrative of the workloads described, not performance
+   guarantees.
 
    When the erasure encoding is XOR-based, this amplification is
    avoidable.  If the client can compute the delta
@@ -185,10 +211,25 @@ Table of Contents
    independent capability flags, both derived from static properties of
    the encoding-plus-checksum pair the layout already carries:
 
+
+
+
+
+
+
+
+
+
+
+Haynes                     Expires 1 July 2027                  [Page 4]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
    *  The erasure encoding is XOR-linear in its parity computation AND
       systematic (D_old for any byte range is directly readable from a
       single projection).  Registry flag EC_ENC_FLAGS_XOR_DELTA_CAPABLE,
-      this document.  FFV2_ENCODING_MIRRORED (identity encoding,
+      this document.  FFV2_ENCODING_REPLICATED (identity encoding,
       degenerate case), FFV2_ENCODING_MOJETTE_SYSTEMATIC, and
       FFV2_ENCODING_XOR_PARITY qualify.
       FFV2_ENCODING_MOJETTE_NON_SYSTEMATIC is XOR-linear but not
@@ -200,12 +241,12 @@ Table of Contents
 
    The client determines capability for a given layout by looking up the
    layout's declared encoding in the Erasure Encoding Type Registry and
-   its ffv2m_checksum_algorithm in the Checksum Algorithm Registry, both
-   established in the IANA Considerations of
-   [I-D.haynes-nfsv4-flexfiles-v2].  When both registry flags are set
-   the client MAY issue CHUNK_XOR_DELTA against that layout; when either
-   is clear it MUST NOT.  No new field is added to ffv2_mirror4;
-   capability is fully derivable from fields already present.
+   its ffv2m_checksum_algorithm in the Checksum Algorithm Registry,
+   established by Section 6 of [ENCODINGS] and Section 16.4 of [CHUNKS],
+   respectively.  When both registry flags are set the client MAY issue
+   CHUNK_XOR_DELTA against that layout; when either is clear it MUST
+   NOT.  No new field is added to ffv2_mirror4; capability is fully
+   derivable from fields already present.
 
    A flag the client cannot read is clear.  This covers a registry copy
    predating the columns this document adds (Section 13.1,
@@ -214,11 +255,12 @@ Table of Contents
    Capability MUST NOT be inferred from the encoding's name, from the
    layout alone, or from the fact that a server advertises an encoding
    this document discusses; a client that cannot read both flags uses
-   CHUNK_WRITE.  The two registries are established by
-   [I-D.haynes-nfsv4-flexfiles-v2] and extended here, so a client MAY
-   hold a registry snapshot older than this document -- the fail-closed
-   rule above is what makes that safe, and no synchronized release of
-   the two documents is required for correctness.
+   CHUNK_WRITE.  The encoding and checksum registries are established by
+   [ENCODINGS] and [CHUNKS], respectively, and extended here, so a
+   client MAY hold a registry snapshot older than this document -- the
+   fail-closed rule above is what makes that safe, and no synchronized
+   release of the registry and extension documents is required for
+   correctness.
 
 1.1.  Requirements Language
 
@@ -228,26 +270,51 @@ Table of Contents
    BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all
    capitals, as shown here.
 
+
+
+
+
+
+
+
+Haynes                     Expires 1 July 2027                  [Page 5]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
 1.2.  Relationship to Base Specification
 
    This document extends the flexible file v2 layout protocol family
    with one new operation (CHUNK_XOR_DELTA), one new error code
    (NFS4ERR_DELTA_INCOMPLETE), one new advisory-warning code
    (NFS4ERR_DELTA_LOG_FULL), and additions to two IANA registries
-   established by [I-D.haynes-nfsv4-flexfiles-v2]: the Checksum
-   Algorithm Registry and the Erasure Encoding Type Registry.  All
-   mechanisms defined here reuse the chunk state machine, chunk_guard4
-   CAS primitive, repair protocol, and layout-revocation paths defined
-   in [I-D.haynes-nfsv4-flexfiles-v2].
+   established by Section 16.4 of [CHUNKS] and Section 6 of [ENCODINGS]:
+   the Checksum Algorithm Registry and the Erasure Encoding Type
+   Registry, respectively.  All mechanisms defined here reuse the chunk
+   state machine, chunk_guard4 CAS primitive and repair protocol in
+   [CHUNKS], and the layout-revocation paths in [BASE].
+
+   CHUNK_XOR_DELTA requires an NFSv4.2 data server supporting the
+   required CHUNK operations and this optional extension.  Encoding
+   capability and coupling are independent.  Loose coupling uses the
+   anonymous data stateid and synthetic credentials; tight coupling uses
+   its selected authorization protocol.  This operation follows the same
+   access checks as CHUNK_WRITE under that model.
+
+   An anonymous stateid identifies neither a writer nor a delta epoch.
+   The owner and guard identify an epoch; the base chunk protocol's
+   originating-context, fencing, drain, and custody rules govern who can
+   access or settle it (Section 10).
 
 2.  Terminology
 
-   The terms block, shard, chunk, chunk state machine, chunk generation,
-   chunk owner, and projection are defined in
-   [I-D.haynes-nfsv4-flexfiles-v2], hereafter "the base specification".
-   This document uses them without redefinition, and cites the base
-   specification again only when pointing at a specific rule or section
-   within it.
+   Layout and data-server terminology is defined in Section 3 of [BASE].
+   Chunk state, generation, owner, and lifecycle terminology is defined
+   in [CHUNKS].  The encoding specifications define shards and
+   projections.  In encoding geometry, k is the number of data shards
+   and m is the number of parity shards.  In this document, "the base
+   chunk protocol" refers to [CHUNKS]; layout and control requirements
+   are cited separately.
 
    Additional terms defined by this document:
 
@@ -263,6 +330,14 @@ Table of Contents
       and are ordered by a monotonic sequence number assigned by the
       client.
 
+
+
+
+Haynes                     Expires 1 July 2027                  [Page 6]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
    delta log:  The per-chunk, in-data-server record of deltas received
       during an active delta epoch.  Each log entry records (sequence
       number, byte offset, delta bytes).  The log is bounded in size and
@@ -273,20 +348,20 @@ Table of Contents
       -- equivalently, an encoding where changing one source byte by
       delta D and applying the same D to each parity projection at the
       projection-specific offset preserves encode-correctness.
-      FFV2_ENCODING_MIRRORED (as the degenerate identity-encoding case;
-      every mirror is a byte-identical replica),
-      FFV2_ENCODING_MOJETTE_SYSTEMATIC (defined in the Mojette Transform
-      Encoding section of [I-D.haynes-nfsv4-flexfiles-v2]; the
-      underlying discrete Radon transform is due to [MOJETTE-1995]), and
-      FFV2_ENCODING_XOR_PARITY are all XOR-linear AND systematic (D_old
-      readable from a single projection).
-      FFV2_ENCODING_MOJETTE_NON_SYSTEMATIC is XOR-linear but not
-      systematic: recovering D_old requires reading k projections and
-      inverting the transform.  FFV2_ENCODING_RS_VANDERMONDE is not XOR-
-      linear at all (it is linear over GF(2^8), which requires per-
-      coefficient multiplication that XOR alone does not express).  Only
-      the XOR-linear AND systematic subset qualifies for CHUNK_XOR_DELTA
-      under this document.
+      FFV2_ENCODING_REPLICATED (see Section 19.3 of [BASE]; as the
+      degenerate identity-encoding case; every mirror is a byte-
+      identical replica), FFV2_ENCODING_MOJETTE_SYSTEMATIC (defined in
+      Section 3 of [MOJETTE]; the underlying discrete Radon transform is
+      due to [MOJETTE-1995]), and FFV2_ENCODING_XOR_PARITY (Section 3 of
+      [XOR]) are all XOR-linear AND systematic (D_old readable from a
+      single projection).  FFV2_ENCODING_MOJETTE_NON_SYSTEMATIC is XOR-
+      linear but not systematic: recovering D_old requires reading k
+      projections and inverting the transform.
+      FFV2_ENCODING_RS_VANDERMONDE (Section 3 of [RS]) is not XOR-linear
+      at all (it is linear over GF(2^8), which requires per-coefficient
+      multiplication that XOR alone does not express).  Only the XOR-
+      linear AND systematic subset qualifies for CHUNK_XOR_DELTA under
+      this document.
 
    XOR-affine checksum:  A checksum algorithm f such that for any two
       byte sequences X and Y of equal length L, f(X XOR Y) = f(X) XOR
@@ -312,15 +387,22 @@ Table of Contents
    the following hold, as determined by registry lookup against the
    chunk's governing layout:
 
-   *  The layout's declared encoding (see the base specification's
-      ffv2_coding_type4 and the Erasure Encoding Type Registry in
-      [I-D.haynes-nfsv4-flexfiles-v2]) has the flag
+
+
+Haynes                     Expires 1 July 2027                  [Page 7]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
+   *  The layout's declared encoding (see the layout's
+      ffv2_encoding_type4 in Section 6.1 of [BASE] and the Erasure
+      Encoding Type Registry in Section 6 of [ENCODINGS]) has the flag
       EC_ENC_FLAGS_XOR_DELTA_CAPABLE set (Section 13.1); i.e., the
       encoding is XOR-linear as defined in Section 2.
 
    *  The layout's ffv2m_checksum_algorithm has the flag
       CHECKSUM_FLAGS_XOR_AFFINE set in the Checksum Algorithm Registry
-      defined in [I-D.haynes-nfsv4-flexfiles-v2] (Section 13.2).
+      defined in Section 16.4 of [CHUNKS] (Section 13.2).
 
    Capability is thus a derived, static property of the (encoding,
    checksum-algorithm) pair the layout already carries; no additional
@@ -337,11 +419,10 @@ Table of Contents
    (chunk_offset, byte_offset_within_chunk) to the projection-local
    offset at which a delta is XORed.  For
    FFV2_ENCODING_MOJETTE_SYSTEMATIC this mapping is defined in the
-   Mojette Transform Encoding section of
-   [I-D.haynes-nfsv4-flexfiles-v2].  For FFV2_ENCODING_XOR_PARITY the
-   mapping is trivial: for the parity projection the delta is XORed at
-   the same offset as it appears in the source chunk.  For
-   FFV2_ENCODING_MIRRORED the mapping is also trivial: on each mirror
+   Section 3 of [MOJETTE].  For FFV2_ENCODING_XOR_PARITY the mapping is
+   trivial: for the parity projection the delta is XORed at the same
+   offset as it appears in the source chunk.  For
+   FFV2_ENCODING_REPLICATED the mapping is also trivial: on each mirror
    the delta is XORed at the same offset as in the source chunk.
    FFV2_ENCODING_MOJETTE_NON_SYSTEMATIC is XOR-linear but does not
    register the flag, because computing D_old requires reading and
@@ -357,12 +438,24 @@ Table of Contents
 
 4.  Operation 100: CHUNK_XOR_DELTA - Apply XOR Delta to Stored Chunk
 
+
+
+
+
+
+
+
+Haynes                     Expires 1 July 2027                  [Page 8]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
 4.1.  OPERATION NUMBER AND DISPATCH
 
-   Following the pattern in [I-D.haynes-nfsv4-flexfiles-v2] for CHUNK
-   operations, this document allocates operation number 100 and adds
-   corresponding arms to the argument and result unions.  All XDR
-   definitions in this document use the language of [RFC4506].
+   Following the pattern in [CHUNKS] for CHUNK operations, this document
+   allocates operation number 100 and adds corresponding arms to the
+   argument and result unions.  All XDR definitions in this document use
+   the language of [RFC4506].
 
       /// const OP_CHUNK_XOR_DELTA = 100;
 
@@ -390,6 +483,28 @@ Table of Contents
       /// };
 
                   Figure 5: XDR for chunk_xor_delta_entry4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Haynes                     Expires 1 July 2027                  [Page 9]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
 
       /// const CHUNK_XOR_DELTA_FLAGS_EPOCH_OPEN     = 0x00000001;
       /// const CHUNK_XOR_DELTA_FLAGS_EPOCH_CONTINUE = 0x00000002;
@@ -432,10 +547,33 @@ Table of Contents
 
    The CHUNK_XOR_DELTA operation applies one or more XOR deltas to a
    single stored chunk on a data server.  It is issued by a client that
-   holds an active layout for the file, an active stateid, and a valid
-   chunk_owner4 for the chunk.  The data server MUST reject the
-   operation with NFS4ERR_NOTSUPP if the governing layout's encoding-
-   plus-checksum combination is not XOR-delta-capable (see Section 3).
+   holds an active layout for the file, the selected data authorization,
+   and a valid chunk_owner4 for the chunk. cxda_stateid carries the
+   layout entry's data stateid, which MUST be anonymous under loose
+   coupling.  The data server MUST apply the CHUNK_WRITE admission and
+   private-ownership checks before modifying epoch state, including
+   trusted-registration recovery errors only for trusted contexts.  An
+   invalid trusted or backend stateid MUST NOT cause fallback to loose
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 10]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
+   admission.  The data server MUST reject the operation with
+   NFS4ERR_NOTSUPP if the governing layout's encoding-plus-checksum
+   combination is not XOR-delta-capable (see Section 3).
+
+   An epoch is identified by the data file, chunk index, opening
+   cxda_guard, and complete cxda_owner.  The client MUST use its layout-
+   assigned writer identifier in cxda_owner.co_client_id and
+   cxda_guard.cg_client_id; the data server MUST reject a mismatch
+   between those fields with NFS4ERR_INVAL.  These names do not
+   authenticate the caller.  The data server MUST retain the originating
+   authorization context with the epoch and enforce the base private
+   visibility and lifecycle rules, including for anonymous stateids.
 
    The operation targets the chunk identified by cxda_chunk_offset.
    cxda_flags indicates the role of the operation within a delta epoch:
@@ -454,7 +592,10 @@ Table of Contents
       stale, and applying the delta would silently corrupt the parity.
       (3) On success, atomically install cxda_guard as the new PENDING
       guard and allocate a fresh delta log for the chunk keyed by
-      (cxda_guard, cxda_owner).
+      (cxda_guard, cxda_owner).  The data server MUST also establish the
+      full owner-to-chunk-index association required by the base
+      lifecycle operations.  An invalidated owner triple MUST NOT be
+      recreated by a delayed EPOCH_OPEN.
 
       Retransmit handling: if the data server receives an EPOCH_OPEN
       whose (cxda_guard, cxda_owner) exactly matches an already-open
@@ -469,6 +610,14 @@ Table of Contents
       cxda_owner matches the owner of the open epoch; mismatch is
       rejected with NFS4ERR_CHUNK_GUARDED.  cxda_predecessor_guard is
       ignored on EPOCH_CONTINUE operations; the data server SHOULD
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 11]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
       verify it is present in the wire message (per XDR) but MUST NOT
       use its value to gate acceptance.  Exactly one of EPOCH_OPEN or
       EPOCH_CONTINUE MUST be set; setting neither or both MUST be
@@ -513,6 +662,18 @@ Table of Contents
    *  cxdr_log_bytes_used: the current delta-log occupancy for this
       chunk-epoch, in bytes.
 
+
+
+
+
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 12]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
    *  cxdr_log_bytes_available: the log's remaining capacity, in bytes.
       When this reaches zero, subsequent CHUNK_XOR_DELTA operations in
       this epoch MUST be rejected with NFS4ERR_DELTA_LOG_FULL and the
@@ -526,24 +687,25 @@ Table of Contents
 5.  Checksum-Homomorphism and Envelope Handling
 
    Each chunk carries an envelope that includes a checksum computed over
-   the chunk header followed by the chunk data, as defined in
-   [I-D.haynes-nfsv4-flexfiles-v2].  A delta write modifies both parts
-   of that sequence:
+   the chunk header followed by the chunk data, as defined in [CHUNKS].
+   A delta write modifies both parts of that sequence:
 
    *  The chunk_data portion changes by the applied delta (byte-range
       XOR at cxde_bin_offset).
 
-   *  The chunk_header portion changes because CHUNK_FINALIZE assigns a
-      new chunk generation identifier to the finalized chunk, updating
-      header fields.
+   *  The chunk_header portion identifies the delta epoch's resulting
+      generation.  EPOCH_OPEN installs cxda_guard as its PENDING guard;
+      CHUNK_FINALIZE preserves that guard rather than assigning another.
+      The stored-generation checksum covers the canonical stored header
+      and payload under Section 10.7 of [CHUNKS], with the checksum
+      value bytes treated as zero.
 
-   The checksum algorithm registry defined by
-   [I-D.haynes-nfsv4-flexfiles-v2] MUST be extended with a boolean
-   capability flag CHECKSUM_FLAGS_XOR_AFFINE (Section 13.2).
-   CHECKSUM_ALG_CRC32 and CHECKSUM_ALG_CRC32C set this flag;
-   CHECKSUM_ALG_FLETCHER4 and the cryptographic-hash algorithms
-   (CHECKSUM_ALG_SHA256, CHECKSUM_ALG_SHA512, CHECKSUM_ALG_BLAKE3) do
-   not.
+   The checksum algorithm registry defined by Section 16.4 of [CHUNKS]
+   MUST be extended with a boolean capability flag
+   CHECKSUM_FLAGS_XOR_AFFINE (Section 13.2).  CHECKSUM_ALG_CRC32 and
+   CHECKSUM_ALG_CRC32C set this flag; CHECKSUM_ALG_FLETCHER4 and the
+   cryptographic-hash algorithms (CHECKSUM_ALG_SHA256,
+   CHECKSUM_ALG_SHA512, CHECKSUM_ALG_BLAKE3) do not.
 
    At CHUNK_FINALIZE time -- not per CHUNK_XOR_DELTA -- the data server
    is responsible for computing the new envelope checksum.  For an XOR-
@@ -556,6 +718,17 @@ Table of Contents
    gives:
 
    f(Y) = f(X) XOR f(X XOR Y) XOR f(0^L)
+
+
+
+
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 13]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
 
    where (X XOR Y) is the L-byte sequence containing zeros everywhere X
    and Y agree, and the applied header + data delta bytes at their
@@ -576,19 +749,18 @@ Table of Contents
    term is a function of length and combining across differing lengths
    silently yields the wrong value.
 
-   At CHUNK_FINALIZE time the data server MUST include the newly
-   computed envelope checksum in its response, in the same field
-   [I-D.haynes-nfsv4-flexfiles-v2] uses for CHUNK_WRITE-driven
-   finalization.  A client that participated in the epoch SHOULD verify
-   this against its own predicted post-delta checksum computed from
-   D_old and the delta sequence (using the same affine identity above);
-   a client that performs this verification MUST treat a mismatch as
-   chunk corruption (the same treatment applied to a CHUNK_READ checksum
-   mismatch on COMMITTED data).  End-to-end verification is SHOULD
-   rather than MUST because the data server's checksum is itself
-   protected by the base checksum-registry semantics; the client-side
-   check adds a second, independent detector for lost-or-corrupt-delta
-   cases that the data server side alone cannot detect.
+   CHUNK_FINALIZE persists the computed stored-generation checksum under
+   Section 11.4 of [CHUNKS].  Its result carries per-chunk statuses, not
+   a checksum field; this extension adds no field to that result.
+
+   A participating client SHOULD verify a visible resulting generation
+   through CHUNK_READ.  The response checksum covers the transmitted
+   response header and payload under Section 10.7 of [CHUNKS], including
+   the returned current cr_guard; it need not equal the stored-
+   generation checksum.  A client performing this verification MUST
+   treat a checksum mismatch as chunk corruption.  It can separately
+   compare the returned payload with its expected post-delta bytes to
+   detect lost or incorrect edits.
 
 6.  Delta Epochs and Per-Chunk State
 
@@ -603,6 +775,16 @@ Table of Contents
    requesting client owns the open epoch: the tiebreaker is the CAS
    value in cxda_guard.  This constraint is consistent with the base
    specification's single-writer-per-chunk model.
+
+
+
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 14]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
 
 6.1.  Delta Log Structure
 
@@ -645,21 +827,39 @@ Table of Contents
    *  Abort the current epoch with CHUNK_ROLLBACK and fall back to
       CHUNK_WRITE for the remaining edits in this checkpoint interval
 
+
+
+
+
+
+
+
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 15]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
 6.3.  Log Retention and Garbage Collection
 
-   The delta log for an epoch is retained by the data server until the
-   epoch is either committed (CHUNK_FINALIZE followed by CHUNK_COMMIT)
-   or aborted (CHUNK_ROLLBACK).  On commit, the log is discarded once
-   the data server has transitioned the chunk to COMMITTED with the new
-   generation; on abort, the log is discarded immediately after the data
-   server has XORed every log entry back into the chunk (undo).
+   The data server MUST retain an epoch's delta log while the generation
+   is private and unsettled.  After authorized CHUNK_ROLLBACK completes,
+   it MAY discard the log once the restored bytes and invalidated owner
+   history satisfy the base retention and replay rules.  After local
+   CHUNK_COMMIT, it MAY discard the log only if the new COMMITTED bytes
+   are materialized and the retained predecessors and owner associations
+   required by the base protocol suffice for subsequent coordinated
+   repair or rollback without that log.  Otherwise it MUST retain the
+   needed log.  A local COMMIT does not prove that every projection has
+   committed.  No separate global-completion signal is introduced.
 
-   The chunk-generation retention rule defined in
-   [I-D.haynes-nfsv4-flexfiles-v2] -- that a data server retains the
-   last COMMITTED generation of each chunk until superseded by a newer
-   COMMIT -- applies unchanged.  The delta log is auxiliary state that
-   lives alongside the PENDING/FINALIZED generation being built up, not
-   a replacement for that state.
+   The chunk-generation retention rule defined in [CHUNKS] -- that a
+   data server retains the last COMMITTED generation of each chunk until
+   superseded by a newer COMMIT -- applies unchanged.  The delta log is
+   auxiliary state that lives alongside the PENDING/FINALIZED generation
+   being built up, not a replacement for that state.
 
 7.  Concurrency Semantics
 
@@ -684,8 +884,19 @@ Table of Contents
    to CHUNK_WRITE.  Future extensions MAY relax this constraint by
    introducing per-bin versioning; that machinery is not required for
    the HPC checkpoint workload, whose block-alignment discipline (see
-   the Use Cases section of [I-D.haynes-nfsv4-flexfiles-v2]) already
-   gives stable per-chunk ownership within a checkpoint interval.
+   the Section 5 of [REQUIREMENTS]) already gives stable per-chunk
+   ownership within a checkpoint interval.
+
+
+
+
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 16]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
 
 7.1.  Split-Open Recovery
 
@@ -701,10 +912,13 @@ Table of Contents
    from ANY projection's EPOCH_OPEN, a client MUST issue CHUNK_ROLLBACK
    against every projection where its own EPOCH_OPEN had succeeded,
    before falling back to CHUNK_WRITE.  A client MUST NOT abandon
-   partially-open epochs.  The rollback is CAS-guarded by the client's
-   own cxda_guard value, so it cannot disturb the winner's epoch state
-   on projections the winner controls.  A client that crashes mid-
-   recovery relies on lease-expiry rollback per Section 9.
+   partially-open epochs.  CHUNK_ROLLBACK names the exact cxda_owner
+   through its cra_chunks array, using the retained owner-to-index
+   association.  It does not carry cxda_guard.  The base ownership and
+   invalidated-triple rules prevent this rollback from targeting a
+   different writer's generation.  A client that crashes mid-recovery
+   requires metadata-server-coordinated fencing and settlement under
+   Section 9.
 
 7.2.  Retransmission
 
@@ -720,25 +934,32 @@ Table of Contents
 
 8.  Interaction with the Chunk State Machine
 
-   The Chunk State Machine section of [I-D.haynes-nfsv4-flexfiles-v2]
-   defines the chunk state machine with three main states -- PENDING,
-   FINALIZED, COMMITTED -- and the operations that transition between
-   them.  This document adds no new states and no new transitions.  It
-   defines CHUNK_XOR_DELTA as a third producer of PENDING generations,
-   alongside CHUNK_WRITE and CHUNK_WRITE_REPAIR.
+   Section 6.6 of [CHUNKS] defines the chunk state machine with three
+   main states -- PENDING, FINALIZED, COMMITTED -- and the operations
+   that transition between them.  This document adds no new states and
+   no new transitions.  It defines CHUNK_XOR_DELTA as a third producer
+   of PENDING generations, alongside CHUNK_WRITE and CHUNK_WRITE_REPAIR.
 
 8.1.  Visibility Rules
 
-   The rule from [I-D.haynes-nfsv4-flexfiles-v2] that CHUNK_READ serves
-   the most recent COMMITTED generation applies without modification.
-   In particular:
+   The rule from [CHUNKS] that ordinary readers observe the most recent
+   COMMITTED generation applies without modification.  Originating-
+   writer and authorized repair-custody visibility retain the base chunk
+   protocol's rules.  In particular:
 
-   *  Deltas applied during an open epoch are NOT visible to CHUNK_READ
-      until the epoch has been closed by CHUNK_FINALIZE + CHUNK_COMMIT.
+
+
+Haynes                     Expires 1 July 2027                 [Page 17]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
+   *  Deltas in an unsettled epoch MUST NOT become globally visible.
+      Ordinary readers observe them only after CHUNK_FINALIZE and
+      CHUNK_COMMIT establish the committed generation.
 
    *  During an open epoch the data server retains the prior COMMITTED
-      chunk contents (already required by
-      [I-D.haynes-nfsv4-flexfiles-v2] for concurrent-reader
+      chunk contents (already required by [CHUNKS] for concurrent-reader
       consistency).  CHUNK_READ served from that state is unchanged by
       any number of applied deltas.
 
@@ -753,30 +974,41 @@ Table of Contents
       the client MAY retry the missing deltas and re-attempt
       CHUNK_FINALIZE (see Section 8.2.1).
 
-   *  Compute the new envelope checksum per Section 5
+   *  Compute and persist the stored-generation checksum per Section 5
+      using the epoch's installed guard and resulting generation
+      metadata.
 
-   *  Assign the new chunk generation identifier
+   *  Preserve the generation guard installed by EPOCH_OPEN.
 
-   *  Transition the chunk to FINALIZED
+   *  Transition the chunk to FINALIZED.
 
-   *  Retain the delta log until CHUNK_COMMIT completes; on
-      CHUNK_ROLLBACK, undo the deltas by re-applying them (XOR self-
-      inverse) and discard the log.
+   *  Retain the delta log through the private generation.  Disposal
+      after CHUNK_COMMIT or CHUNK_ROLLBACK follows the retention
+      conditions in Section 6; completing one local operation does not
+      waive the base predecessor and coordinated-recovery obligations.
 
 8.2.1.  Gap Recovery on NFS4ERR_DELTA_INCOMPLETE
 
    NFS4ERR_DELTA_INCOMPLETE reports that a gap exists, not which
    sequence numbers are missing: the CHUNK_FINALIZE result union defined
-   in [I-D.haynes-nfsv4-flexfiles-v2] carries no missing-seq array, and
-   this document does not add one.  Recovery is driven from the client's
-   own record instead, which is sufficient because the set of deltas the
-   client has issued without a success response is a superset of the set
-   the data server is missing.  The client MUST implement gap recovery
-   as follows:
+   in [CHUNKS] carries no missing-seq array, and this document does not
+   add one.  Recovery is driven from the client's own record instead,
+   which is sufficient because the set of deltas the client has issued
+   without a success response is a superset of the set the data server
+   is missing.  The client MUST implement gap recovery as follows:
 
    1.  The client MUST retain a per-epoch "outstanding" set: every
        (cxda_guard, cxde_seq) for which it has issued CHUNK_XOR_DELTA
        but not yet received a success response.
+
+
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 18]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
 
    2.  On NFS4ERR_DELTA_INCOMPLETE from CHUNK_FINALIZE, the client MUST
        re-issue every cxde_seq still in its outstanding set as an
@@ -805,89 +1037,112 @@ Table of Contents
    typically low hundreds of entries.  Carrying the array would put
    delta-epoch state in a result union returned by every CHUNK_FINALIZE,
    including the ones that finalize ordinary CHUNK_WRITE generations, so
-   this document leaves the base specification's commit path untouched.
+   this document leaves the base chunk protocol's commit path untouched.
 
-   The CHUNK_COMMIT semantics of [I-D.haynes-nfsv4-flexfiles-v2] apply
-   unchanged: the FINALIZED generation becomes COMMITTED atomically.
+   The CHUNK_COMMIT semantics of [CHUNKS] apply unchanged: the FINALIZED
+   generation becomes COMMITTED atomically.
 
 8.3.  CHUNK_ROLLBACK Semantics for a Delta Epoch
 
    CHUNK_ROLLBACK against a chunk with an open delta epoch causes the
    data server to re-apply every log entry (XORing each into the chunk a
-   second time), restoring the pre-epoch bytes.  The log is then
-   discarded and the chunk_guard4 CAS state returns to what it was at
-   EPOCH_OPEN.
+   second time), restoring the pre-epoch bytes.  Log disposal follows
+   Section 6.  The chunk_guard4 CAS state returns to its EPOCH_OPEN
+   predecessor, and the aborted owner triple remains invalidated under
+   the base replay rules.
+
+
+
+
+
+
+
+
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 19]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
 
 9.  Repair-Path Interaction
 
-   The repair protocol defined in [I-D.haynes-nfsv4-flexfiles-v2]
-   coordinates reconstruction of missing or damaged chunks from
-   surviving projections.  This document adds one new rule for the
-   repair coordinator:
+   Before choosing repair sources, the repair coordinator MUST use
+   CHUNK_HEADER_READ and the base repair procedures to identify
+   unsettled PENDING or FINALIZED generations on the participating data
+   servers.  It need not distinguish a delta generation from a full
+   CHUNK_WRITE generation: both require explicit settlement.
+   CHUNK_FINALIZE alone does not establish a committed repair source.
 
-   *  Before reconstructing a chunk from the majority of surviving
-      projections, the repair coordinator MUST query each surviving data
-      server for the presence of an open delta epoch on that chunk.
+   If the original writer can safely complete its transaction, repair
+   waits for a coherent committed outcome.  Otherwise the metadata
+   server MUST withdraw obsolete mutation access and establish the
+   selected coupling model's admitted-I/O drain barrier before
+   transferring custody or authorizing coordinator-driven rollback.
+   Under loose coupling this is the layout's synthetic-credential
+   fencing barrier in Section 4.2 of [BASE]; layout recall or lease
+   expiry alone is insufficient.
 
-   *  If any surviving data server reports an open delta epoch, the
-      repair coordinator MUST NOT reconstruct from the majority.
-      Instead, it MUST wait for the epoch to close (CHUNK_FINALIZE or
-      CHUNK_ROLLBACK) before beginning reconstruction.
+   The designated repair actor uses the base escrow and adoption
+   operations and names each generation by its exact recorded owner
+   triple.  It MUST establish a coherent committed outcome or explicitly
+   roll back the identified private generations before using them as
+   repair sources.  Partially committed transactions follow the base
+   predecessor-retention and custody rules; authorization withdrawal
+   alone does not choose their outcome.  The data server MUST preserve
+   private generations, their needed logs, owner-to-index associations,
+   and required predecessors under the base retention rules.  Log
+   disposal after a local COMMIT or ROLLBACK follows Section 6 and
+   cannot destroy information needed for subsequent coordinated
+   recovery.
 
-   *  If the epoch's owner lease has expired, OR the epoch's owning
-      stateid has been revoked (per [I-D.haynes-nfsv4-flexfiles-v2]),
-      the repair coordinator MUST drive CHUNK_ROLLBACK on each
-      participating data server (using the CAS guard from the epoch's
-      OPEN record) and then proceed with base-specification repair
-      semantics on the resulting pre-epoch generation.  Both triggers
-      are wall-clock bounded -- lease-expiry by the server's lease-time
-      attribute and stateid revocation by the base specification's
-      stateid-revocation paths -- so repair cannot stall indefinitely on
-      a wedged writer.
+   A projection that cannot be fenced and drained MUST remain excluded.
+   It MUST NOT rejoin normal service until its obsolete access is
+   withdrawn and its retained state is settled or safely replaced under
+   the base repair rules.  Loose coupling provides no data-server-
+   observed metadata-client lease from which to infer a wall-clock
+   rollback bound.
 
-   Rationale: if the epoch has partially applied to some but not all
-   projections, reconstructing from the majority would silently commit
-   the "unchanged" bytes as authoritative and lose any deltas already
-   applied.  Waiting for epoch closure (or explicitly rolling it back)
-   prevents this laundering path.
-
-   Steady-state repair -- against chunks with no open delta epoch -- is
-   unchanged from [I-D.haynes-nfsv4-flexfiles-v2].  The delta-log
-   retention rule guarantees that at any moment either the pre-epoch
-   generation is intact on every participating data server (open epoch
-   case) or a common COMMITTED generation is present on the surviving
-   data servers (steady-state case).
+   Steady-state repair against a coherent COMMITTED generation is
+   unchanged from [CHUNKS].
 
 10.  Layout Revocation and Stateid Semantics
 
-   CB_LAYOUTRECALL is defined in [RFC5661]; the stateid-revocation paths
-   (TRUST_STATEID, REVOKE_STATEID, BULK_REVOKE_STATEID) are defined in
-   [I-D.haynes-nfsv4-flexfiles-v2].  A delta epoch is bound to the
-   client's active layout and stateid; when either is revoked mid-epoch,
-   the data server MUST:
+   CB_LAYOUTRECALL is defined in [RFC5661].  Trusted authorization
+   withdrawal uses [TRUST]; backend-only coupling uses its backend
+   protocol, and loose coupling uses synthetic-credential fencing.  The
+   selected model determines how obsolete access is stopped and
+   previously admitted operations drain.
 
-   *  Discard any in-flight CHUNK_XOR_DELTA operations for that
-      (stateid, chunk) pair
 
-   *  Apply CHUNK_ROLLBACK semantics (Section 8) to close the epoch,
-      restoring the pre-epoch generation
 
-   *  Discard the delta log
+Haynes                     Expires 1 July 2027                 [Page 20]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
 
-   A client that receives a revocation notification (via CB_LAYOUTRECALL
-   or an explicit stateid revocation) MUST assume any epoch it had open
-   against the affected file has been rolled back and MUST NOT issue
-   CHUNK_XOR_DELTA against that stateid.  The client MAY reissue the
-   edit sequence as CHUNK_WRITE operations under a fresh layout and
-   stateid; the write-retry semantics of [I-D.haynes-nfsv4-flexfiles-v2]
-   apply.
 
-   This resolves the "layout recalled mid-delta" failure mode without
-   introducing a new commit protocol: the revocation paths of [RFC5661]
-   and [I-D.haynes-nfsv4-flexfiles-v2] already tear down the client's
-   authority to write, and the data server's duty on revocation is to
-   preserve the last-committed state -- which is exactly what pre-epoch
-   rollback delivers.
+   A recalled client MUST stop opening epochs on the recalled range and
+   resolve its outstanding operations under the base recall rules.  It
+   MUST NOT assume a data server has rolled back an epoch merely because
+   the layout was recalled or its metadata-server lease expired.  The
+   data server does not observe those client/metadata-server events
+   through an anonymous data stateid.
+
+   When authorization is withdrawn, the data server MUST prevent new
+   mutations under the withdrawn context and drain its admitted work
+   before acknowledging the corresponding barrier.  It MUST preserve
+   unsettled private generations, logs, predecessors, and held locks for
+   explicit settlement under Section 9.  Withdrawal is not an
+   instruction to roll back every epoch or discard its log.
+
+   After losing authorization, a client MUST NOT continue a delta epoch
+   under replacement credentials or a fresh stateid merely because the
+   writer identifier matches.  It MUST resolve uncertain results and
+   obtain independent authorization before retrying.  Epoch ownership is
+   the recorded owner, guard, and originating context; neither a new
+   token nor the shared anonymous stateid transfers it.  The base write-
+   retry, custody, and invalidated-triple rules apply.
 
 11.  XDR Description of the CHUNK_XOR_DELTA Operation
 
@@ -915,10 +1170,17 @@ Table of Contents
    The effect of the script is to remove leading blank space from each
    line, plus a sentinel sequence of "///".
 
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 21]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
    The XDR extracted from this document is not self-contained: it amends
-   the XDR of [RFC7863] and [I-D.haynes-nfsv4-flexfiles-v2], and the
-   amendment blocks are to be placed at the extension points those
-   documents define.
+   the XDR of [RFC7863] and [CHUNKS], and the amendment blocks are to be
+   placed at the extension points those documents define.
 
 12.  Security Considerations
 
@@ -943,16 +1205,19 @@ Table of Contents
 
 12.2.  Transport Security
 
-   CHUNK_XOR_DELTA MUST be issued over a transport that provides
-   integrity protection at the RPC layer (for example RPCSEC_GSS with
-   krb5i [RFC5661], or an equivalent mechanism).  This requirement binds
-   regardless of the transport-security posture of any other flexible
-   file v2 layout data-server operation: a delta write applied to a
-   projection whose integrity is not authenticated is indistinguishable
-   at the data server from a forged write and cannot be reconciled by
-   any downstream mechanism defined in this document.  The wire XDR
-   carries no confidentiality of its own and its integrity is not self-
-   authenticating.
+   The transport-security requirements and deployment model of
+   Section 20.1 of [BASE] apply to CHUNK_XOR_DELTA as they do to
+   CHUNK_WRITE.  This extension adds no separate mandatory transport-
+   security profile.
+
+   Integrity protection is RECOMMENDED for delta traffic.  Delta
+   requests carry no independent checksum of the request bytes, and the
+   stored chunk checksum does not authenticate an incoming request.
+   Protection can be provided by RPCSEC_GSS integrity or privacy, or
+   RPC-over-TLS, under the layout's transport-security rules.  An
+   AUTH_SYS deployment retains the base model's trust in clients and its
+   network; selecting a delta operation does not change that trust
+   model.
 
 12.3.  Denial of Service via Open Epochs
 
@@ -962,6 +1227,13 @@ Table of Contents
    protocol.  A misbehaving or wedged writer that opens many epochs
    without finalizing can:
 
+
+
+Haynes                     Expires 1 July 2027                 [Page 22]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
    *  Accumulate per-epoch log state on each affected data server,
       consuming bounded but non-trivial data server memory
 
@@ -970,20 +1242,25 @@ Table of Contents
       reconstructing
 
    A data server SHOULD impose an implementation-defined aggregate cap
-   on the number of concurrent open epochs per client stateid.  On
-   hitting the cap, further EPOCH_OPEN attempts MUST be rejected with
-   NFS4ERR_DELAY [RFC5661] (retriable at the RPC layer without protocol-
-   level state change; more idiomatic than NFS4ERR_RESOURCE for pNFS
-   layout-scoped exhaustion, which is not session-owning).  A client
-   that receives NFS4ERR_DELAY on EPOCH_OPEN MUST NOT retry the same
-   EPOCH_OPEN immediately; it SHOULD first close (via CHUNK_FINALIZE or
-   CHUNK_ROLLBACK) at least one of its currently open epochs, then MAY
-   retry.  Retrying without closing an epoch is protocol-legal but will
-   typically fail again with NFS4ERR_DELAY.
+   on the number of concurrent open epochs per originating authorization
+   context and data file, with aggregate per-file or authenticated-peer
+   limits where needed.  The anonymous stateid and client-presented
+   writer identifiers MUST NOT be treated as independently authenticated
+   quota identities.  On hitting the cap, further EPOCH_OPEN attempts
+   MUST be rejected with NFS4ERR_DELAY [RFC5661] (retriable at the RPC
+   layer without protocol-level state change; more idiomatic than
+   NFS4ERR_RESOURCE for pNFS layout-scoped exhaustion, which is not
+   session-owning).  A client that receives NFS4ERR_DELAY on EPOCH_OPEN
+   MUST NOT retry the same EPOCH_OPEN immediately; it SHOULD first close
+   (via CHUNK_FINALIZE or CHUNK_ROLLBACK) at least one of its currently
+   open epochs, then MAY retry.  Retrying without closing an epoch is
+   protocol-legal but will typically fail again with NFS4ERR_DELAY.
 
-   The metadata server's remedy against an unresponsive-writer scenario
-   is layout recall or stateid revocation (Section 10), which forces
-   data server rollback of all epochs bound to the revoked stateid.
+   For an unresponsive writer, the metadata server recalls the layout or
+   initiates recovery, then fences and drains the writer's obsolete
+   access under Section 10.  It arranges explicit settlement through the
+   base repair operations.  Resource pressure MUST NOT cause the data
+   server to discard an unsettled generation or its delta log.
 
 12.4.  Retransmit Mismatch
 
@@ -1006,16 +1283,23 @@ Table of Contents
    authorized to issue CHUNK_XOR_DELTA against the chunk in question; no
    additional confidentiality boundary is crossed.
 
+
+
+Haynes                     Expires 1 July 2027                 [Page 23]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
 12.6.  Optional Ownership Restriction
 
    Deployments that wish to further narrow the writer set for a file MAY
    set the layout flag FFV2_FLAGS_DELTA_OWNER_ONLY (defined here,
-   registered against ffv2_layout_flags4).  When set on a layout, data
-   servers MUST reject CHUNK_XOR_DELTA whose cxda_owner does not match
-   the chunk_owner4 of the current COMMITTED generation of the target
-   chunk.  This restricts delta epochs to the writer who last wrote the
-   chunk, which is the natural semantics for the HPC checkpoint workload
-   (each rank owns its stride).
+   registered against ffv2_flags4 in Section 6.2.1 of [BASE]).  When set
+   on a layout, data servers MUST reject CHUNK_XOR_DELTA whose
+   cxda_owner does not match the chunk_owner4 of the current COMMITTED
+   generation of the target chunk.  This restricts delta epochs to the
+   writer who last wrote the chunk, which is the natural semantics for
+   the HPC checkpoint workload (each rank owns its stride).
 
    This flag is optional; deployments that do not need per-writer
    narrowing (single-writer files, files with a well-known writer set)
@@ -1035,13 +1319,12 @@ Table of Contents
 13.  IANA Considerations
 
    Following the pattern established by the flexible file v2 layout
-   family ([I-D.haynes-nfsv4-flexfiles-v2]) that operation numbers in
-   the NFSv4.2 opnum space are assigned by publication of the specifying
-   document, operation number 100 is assigned to CHUNK_XOR_DELTA by
-   publication of this document.  No IANA action is requested for the
-   operation number.  100 was the next value available above the range
-   [I-D.haynes-nfsv4-flexfiles-v2] and the proxy server document
-   allocate.
+   family ([CHUNKS] and [TRUST]) that operation numbers in the NFSv4.2
+   opnum space are assigned by publication of the specifying document,
+   operation number 100 is assigned to CHUNK_XOR_DELTA by publication of
+   this document.  No IANA action is requested for the operation number.
+   The preceding operation assignments are specified by [CHUNKS],
+   [TRUST], and [PROXY].
 
    Opcode values MUST NOT overlap across family documents; a future
    extension MUST take the next available value, and MUST NOT re-use any
@@ -1053,15 +1336,22 @@ Table of Contents
 
    Add a new column named "XOR-Delta-Capable" (boolean) to the "Flexible
    File Version 2 Layout Type Erasure Coding Type Registry" defined in
-   [I-D.haynes-nfsv4-flexfiles-v2].  The column is called
+   Section 6 of [ENCODINGS].  The column is called
    EC_ENC_FLAGS_XOR_DELTA_CAPABLE in prose references.
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 24]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
 
    Set for encodings whose parity is expressible as an XOR combination
    of source bytes AND whose data-shard bytes are directly readable from
    a single projection (systematic property).  Clear otherwise.  Initial
    assignments:
 
-   *  FFV2_ENCODING_MIRRORED: SET (identity encoding; delta at
+   *  FFV2_ENCODING_REPLICATED: SET (identity encoding; delta at
       (chunk_offset, bin_offset) applied to every mirror at the same
       offset converges to the correct state)
 
@@ -1092,11 +1382,25 @@ Table of Contents
 
    Add a new column named "XOR-Affine" (boolean) to the "Flexible File
    Version 2 Layout Type Checksum Algorithm Registry" defined in
-   [I-D.haynes-nfsv4-flexfiles-v2].  The column is called
+   Section 16.4 of [CHUNKS].  The column is called
    CHECKSUM_FLAGS_XOR_AFFINE in prose references.
 
    Set for algorithms that satisfy the XOR-affine identity defined in
    Section 2; clear otherwise.  Initial assignments:
+
+
+
+
+
+
+
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 25]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
 
    *  CHECKSUM_ALG_NONE: SET.  The value is SET, not "not applicable",
       so that the eligibility boolean below is a well-defined AND with
@@ -1128,11 +1432,10 @@ Table of Contents
 
 13.3.  New Error Codes
 
-   Following the pattern established by [I-D.haynes-nfsv4-flexfiles-v2]
-   that nfsstat4 codes scoped to the flexible file v2 layout protocol
-   family are assigned by publication of the specifying document (no
-   IANA nfsstat4 registry exists), this document assigns the codes in
-   Figure 11.
+   Following the pattern established by [CHUNKS] that nfsstat4 codes
+   scoped to the flexible file v2 layout protocol family are assigned by
+   publication of the specifying document (no IANA nfsstat4 registry
+   exists), this document assigns the codes in Figure 11.
 
       ///
       /// /* Delta-write error constants; added to nfsstat4 enum */
@@ -1147,39 +1450,75 @@ Table of Contents
       recorded delta-log sequence numbers do not form a contiguous range
       from 1 to N.
 
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 26]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
    NFS4ERR_DELTA_LOG_FULL:  returned by CHUNK_XOR_DELTA when the per-
       chunk delta log would overflow.  The client SHOULD close the
       current epoch and open a new one.
 
    No IANA action is requested for these codes.  The values 10110 and
-   10111 are chosen to sit above the base specification's cluster (10100
-   = NFS4ERR_CHUNK_GUARDED and neighbors) with a gap for future CHUNK
-   operation codes.
+   10111 are chosen to sit above the base chunk protocol's cluster
+   (10100 = NFS4ERR_CHUNK_GUARDED and neighbors) with a gap for future
+   CHUNK operation codes.
 
 13.4.  New Layout Flag
 
-   Following the same pattern (no IANA registry for flexible file v2
-   layout flags), this document assigns:
+   Following the layout flag definition in Section 6.2.1 of [BASE], this
+   document assigns:
 
    *  FFV2_FLAGS_DELTA_OWNER_ONLY = 0x00000100: restricts
       CHUNK_XOR_DELTA epochs to the current chunk_owner4 of the target
       chunk.
 
    The bit value 0x00000100 is chosen to sit clear of
-   FFV2_FLAGS_ONLY_ONE_WRITER (0x00000010, base specification) and the
-   low-order bits inherited from ff_flags4.  No IANA action is
+   FFV2_FLAGS_ONLY_ONE_WRITER (0x00000010, Section 6.2.1 of [BASE]) and
+   the low-order bits inherited from ff_flags4.  No IANA action is
    requested.
 
 14.  References
 
 14.1.  Normative References
 
-   [I-D.haynes-nfsv4-flexfiles-v2]
-              Haynes, T., "Parallel NFS (pNFS) Flexible File Layout
+   [BASE]     Haynes, T., "Parallel NFS (pNFS) Flexible File Layout
               Version 2", Work in Progress, Internet-Draft, draft-
-              haynes-nfsv4-flexfiles-v2-08, 7 August 2026,
+              haynes-nfsv4-flexfiles-v2-10, December 2026,
               <https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-
-              flexfiles-v2-08>.
+              flexfiles-v2-10>.
+
+   [CHUNKS]   Haynes, T., "Chunk Substrate and Operations for the
+              Flexible File Version 2 Layout Type", Work in Progress,
+              Internet-Draft, draft-haynes-nfsv4-flexfiles-v2-chunks-00,
+              December 2026, <https://datatracker.ietf.org/doc/html/
+              draft-haynes-nfsv4-flexfiles-v2-chunks-00>.
+
+   [ENCODINGS]
+              Haynes, T., "Encoding Framework and Registry", Work in
+              Progress, Internet-Draft, draft-haynes-nfsv4-flexfiles-v2-
+              encoding-registry-00, December 2026,
+              <https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-
+              flexfiles-v2-encoding-registry-00>.
+
+
+
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 27]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
+   [MOJETTE]  Haynes, T., "Mojette Transform Encodings", Work in
+              Progress, Internet-Draft, draft-haynes-nfsv4-flexfiles-v2-
+              mojette-00, December 2026,
+              <https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-
+              flexfiles-v2-mojette-00>.
 
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
               Requirement Levels", BCP 14, RFC 2119,
@@ -1204,7 +1543,32 @@ Table of Contents
               2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
               May 2017, <https://www.rfc-editor.org/rfc/rfc8174>.
 
+   [RS]       Haynes, T., "Reed-Solomon Vandermonde Encoding", Work in
+              Progress, Internet-Draft, draft-haynes-nfsv4-flexfiles-v2-
+              rs-vandermonde-00, December 2026,
+              <https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-
+              flexfiles-v2-rs-vandermonde-00>.
+
+   [TRUST]    Haynes, T., "pNFS Trusted Stateid Control Protocol", Work
+              in Progress, Internet-Draft, draft-haynes-nfsv4-trusted-
+              stateids-00, December 2026,
+              <https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-
+              trusted-stateids-00>.
+
+   [XOR]      Haynes, T., "XOR Parity Encoding", Work in Progress,
+              Internet-Draft, draft-haynes-nfsv4-flexfiles-v2-xor-
+              parity-00, December 2026,
+              <https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-
+              flexfiles-v2-xor-parity-00>.
+
 14.2.  Informative References
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 28]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
 
    [MOJETTE-1995]
               Guédon, J-P. and N. Normand, "The Mojette Transform:
@@ -1214,6 +1578,19 @@ Table of Contents
               Technology--Portable Operating System Interface (POSIX)
               Base Specifications, Issue 8", IEEE Std 1003.1-2024, 2024,
               <https://standards.ieee.org/ieee/1003.1/7700/>.
+
+   [PROXY]    Haynes, T., "Proxy-Driven Server for Flexible Files
+              Version 2", Work in Progress, Internet-Draft, draft-
+              haynes-nfsv4-flexfiles-v2-proxy-server-05, December 2026,
+              <https://datatracker.ietf.org/doc/html/draft-haynes-nfsv4-
+              flexfiles-v2-proxy-server-05>.
+
+   [REQUIREMENTS]
+              Haynes, T., "Requirements and Rationale for the Flexible
+              File Version 2 Layout Type", Work in Progress, Internet-
+              Draft, draft-haynes-nfsv4-flexfiles-v2-requirements-00,
+              December 2026, <https://datatracker.ietf.org/doc/html/
+              draft-haynes-nfsv4-flexfiles-v2-requirements-00>.
 
 Appendix A.  Worked Example: HPC Checkpoint at 1000 Ranks
 
@@ -1233,13 +1610,21 @@ A.1.  Scenario
       10 seconds, distributed across its 1 GiB region as 256 independent
       4 KiB writes
 
-   *  Ranks are block-aligned per the HPC guidance in
-      [I-D.haynes-nfsv4-flexfiles-v2]; no two ranks write into the same
-      2 MiB stripe within a single checkpoint interval
+   *  Ranks are block-aligned per the HPC guidance in Section 5 of
+      [REQUIREMENTS]; no two ranks write into the same 2 MiB stripe
+      within a single checkpoint interval
 
    *  CHECKSUM_ALG_CRC32C checksums (XOR-affine)
 
    *  Twelve data servers, one per projection
+
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 29]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
 
    Per-rank per-interval work: 256 writes of 4 KiB each.  Each 4 KiB
    write lives inside a distinct stripe; each stripe's 12 projections (8
@@ -1289,6 +1674,14 @@ A.2.  Path A: Base CHUNK_WRITE
    place the Mojette encoder throughput for
    FFV2_ENCODING_MOJETTE_SYSTEMATIC at k=4 m=2 in the low-to-mid
    gigabytes-per-second range; taking a mid-range figure of 6 GB/s, a 2
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 30]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
    MiB re-encode costs on the order of 330 microseconds.  Per rank per
    interval: 256 x 330 microseconds is approximately 85 milliseconds of
    pure Mojette compute, before RPC and network overheads.
@@ -1311,11 +1704,10 @@ A.3.  Path B: CHUNK_XOR_DELTA
    5.  at end of checkpoint interval, issues CHUNK_FINALIZE +
        CHUNK_COMMIT on every affected chunk.
 
-   Step 4 is needed because the base CHUNK_WRITE path in
-   [I-D.haynes-nfsv4-flexfiles-v2] is a whole-chunk-generation producer
-   with no small-write fast path.  For delta-eligible encodings,
-   CHUNK_XOR_DELTA is what the client uses to update the data shard
-   alongside the parity shards.
+   Step 4 is needed because the base CHUNK_WRITE path in [CHUNKS] is a
+   whole-chunk-generation producer with no small-write fast path.  For
+   delta-eligible encodings, CHUNK_XOR_DELTA is what the client uses to
+   update the data shard alongside the parity shards.
 
    Per-rank per-write wire cost (Path B):
 
@@ -1332,6 +1724,20 @@ A.3.  Path B: CHUNK_XOR_DELTA
    Per-write client compute: one XOR of 4 KiB (nanoseconds), plus per-
    parity-data-server RPC setup.  No Mojette re-encode.
 
+
+
+
+
+
+
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 31]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
+
 A.4.  Cost Comparison
 
    The figures in this section are illustrations for one configuration
@@ -1340,8 +1746,8 @@ A.4.  Cost Comparison
    workload, encoding parameters, chunk size, and fabric topology, and
    the assumptions they rest on are listed after the table.
 
-   Path A = CHUNK_WRITE (from [I-D.haynes-nfsv4-flexfiles-v2]); Path B =
-   CHUNK_XOR_DELTA (this document).
+   Path A = CHUNK_WRITE (from [CHUNKS]); Path B = CHUNK_XOR_DELTA (this
+   document).
 
       +================================+===========+========+=======+
       | Metric                         |    Path A | Path B | Ratio |
@@ -1377,6 +1783,16 @@ A.4.  Cost Comparison
    the extension is not the per-rank wall clock but the aggregate-fabric
    budget: delta writes convert an at-the-fabric-limit workload into a
    comfortably-under-the-limit workload.
+
+
+
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 32]
+
+Internet-Draft              FFv2 Delta Writes              December 2026
+
 
 A.5.  Assumptions and Caveats
 
@@ -1415,8 +1831,18 @@ Acknowledgments
    The specific application to XOR-based Mojette in the pNFS data-server
    context is due to David Flynn.
 
+   Jon Curley observed that this family of drafts tends to assume
+   loosely coupled storage devices.
+
 Author's Address
 
    Thomas Haynes
    Hammerspace
    Email: loghyr@gmail.com
+
+
+
+
+
+
+Haynes                     Expires 1 July 2027                 [Page 33]
